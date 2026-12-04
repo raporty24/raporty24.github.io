@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dane syntetyczne: bezpieczny plik dla wykonawcy – Pracownia Raporty24</title>
+<meta name="description" content="Przygotuj plik, który możesz bezpiecznie wysłać wykonawcy raportu lub aplikacji: maskowanie albo pełna synteza danych, z metrykami wierności i ryzyka. Plik nie opuszcza Twojej przeglądarki.">
+<link rel="icon" href="../logo.webp">
+<style>
+:root{--navy:#12324f;--navy2:#0b2240;--green:#14923b;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--amber:#b77900;--red:#c62828}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:15px}
+a{color:var(--navy)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.hidden{display:none!important}
+/* naglowek */
+header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header.top .wrap{display:flex;align-items:center;gap:14px;min-height:58px;flex-wrap:wrap}
+.back{text-decoration:none;color:var(--navy);font-weight:600;font-size:14px;padding:7px 10px;border-radius:8px;background:#eef3f8}
+.back:hover{background:#e2eaf3}
+.back .kr{display:none}
+header.top img{height:30px;display:block}
+header.top nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+header.top nav a{text-decoration:none;color:var(--navy);font-weight:600;font-size:14px;padding:7px 11px;border-radius:8px}
+header.top nav a:hover{background:#eef3f8}
+header.top nav a.cta{background:var(--green);color:#fff}
+header.top nav a.cta:hover{background:#0f7a31}
+@media (max-width:760px){.back .dl{display:none}.back .kr{display:inline}header.top nav a:not(.cta){display:none}}
+/* hero */
+.hero{background:linear-gradient(120deg,var(--navy2),var(--navy) 55%,#174a74);color:#fff;padding:40px 0 46px}
+.hero .lab{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9fe0b4;margin-bottom:8px}
+.hero h1{margin:0 0 10px;font-size:clamp(26px,3.6vw,38px);line-height:1.15;max-width:820px}
+.hero p{margin:0;max-width:760px;color:#d6e4f2;font-size:16.5px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.badges span{background:#ffffff14;border:1px solid #ffffff2e;border-radius:999px;padding:5px 12px;font-size:13px;color:#e6f0fa}
+.badges span b{color:#9fe0b4}
+main{padding:26px 0 10px}
+/* karty krokow */
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 18px}
+.card>h2{margin:0 0 4px;color:var(--navy);font-size:21px;display:flex;align-items:center;gap:10px}
+.card>h2 .nr{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-size:15px;flex:none}
+.card>.sub{margin:0 0 14px;color:#475569}
+h3{color:var(--navy);margin:22px 0 8px;font-size:17px}
+.mut{color:var(--mut)}
+.mini{font-size:12px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:9px;border:0;cursor:pointer;font-size:15px;font-family:inherit}
+.btn:hover{background:#0f7a31}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid #c9d5e2}
+.btn.sec:hover{background:#eef3f8}
+.btn.big{padding:13px 22px;font-size:16px}
+/* zrodla */
+.zrodla{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:900px){.zrodla{grid-template-columns:1fr}}
+.zr{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;background:#fbfcfe}
+.zr.pol{border-color:#9fd3ae;background:#f3fbf5}
+.zr h3{margin:0;font-size:16px}
+.zr p{margin:0;color:#334155;font-size:14px}
+.zr .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
+select,input[type=number],textarea{font:inherit;border:1px solid #c9d5e2;border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:96px;font-family:ui-monospace,Consolas,monospace;font-size:12px;resize:vertical}
+.drop{border:2px dashed #b8c7d8;border-radius:10px;padding:14px;text-align:center;color:#475569;font-size:14px;cursor:pointer;background:#fff}
+.drop.over{border-color:var(--green);background:#effaf2}
+.limity{margin-top:14px;font-size:13px;color:#475569;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.komunikat{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:14px}
+.komunikat.err{background:#fdecea;color:#8a1c1c;border:1px solid #f5c2c0}
+.komunikat.info{background:#eef6ff;color:#18406b;border:1px solid #cfe1f6}
+/* tabele */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f6f8fb;color:#334155;font-weight:600;white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.c{text-align:center}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.wr td:first-child{box-shadow:inset 3px 0 0 #e0a100}
+.prz{color:#475569;font-family:ui-monospace,Consolas,monospace;font-size:12px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.par{white-space:nowrap;font-size:13px;color:#475569;margin-left:4px}
+.par input{width:64px;padding:5px 6px}
+@media (max-width:700px){#t-kol th:nth-child(2),#t-kol td:nth-child(2){display:none}#t-kol select{max-width:150px}}
+table.pod td{white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+table.pod td.zm{background:#fff4d6}
+/* tryb */
+.tryby{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.tryby{grid-template-columns:1fr}}
+.tryb{border:2px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;display:block}
+.tryb:has(input:checked){border-color:var(--green);background:#f3fbf5}
+.tryb input{margin-right:6px}
+.tryb b{color:var(--navy);font-size:16px}
+.tryb p{margin:6px 0 0;color:#334155;font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e5f5ea;color:#0f6b2c;margin-left:6px;vertical-align:2px}
+.opcje{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 22px;margin:16px 0}
+.opcje label{font-size:14px;color:#334155;display:flex;gap:8px;align-items:flex-start}
+.opcje label input[type=checkbox]{margin-top:4px}
+.opcje input[type=number]{width:90px;padding:4px 6px}
+.akcja{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+/* wyniki */
+.ryzyko{border-radius:12px;padding:16px 18px;margin:4px 0 16px;border:1px solid}
+.ryzyko.p0{background:#effaf2;border-color:#a7dcb6}
+.ryzyko.p1{background:#fff8e6;border-color:#f1d58a}
+.ryzyko.p2{background:#fdecea;border-color:#f3b4b0}
+.ryzyko h3{margin:0 0 6px;font-size:18px}
+.ryzyko.p0 h3{color:#0f6b2c}.ryzyko.p1 h3{color:#7a5600}.ryzyko.p2 h3{color:#8a1c1c}
+.ryzyko ul{margin:6px 0 0;padding-left:20px}
+.ryzyko li{margin:5px 0}
+.fix{margin-left:8px;font-size:12.5px;padding:3px 10px;border-radius:7px;border:1px solid #c9d5e2;background:#fff;color:var(--navy);cursor:pointer;font-weight:600;font-family:inherit}
+.fix:hover{background:#eef3f8}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.k{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfcfe}
+.k .v{font-size:26px;font-weight:700;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
+.k .t{font-size:13px;font-weight:600;color:#334155}
+.k .o{font-size:12px;color:var(--mut);margin-top:4px}
+.k.ok .v{color:var(--green)}.k.uw .v{color:var(--amber)}.k.zle .v{color:var(--red)}
+.pasek{height:8px;background:#e8edf3;border-radius:4px;overflow:hidden;min-width:90px}
+.pasek i{display:block;height:100%;background:var(--green)}
+.pasek.sr i{background:#e0a100}.pasek.sl i{background:var(--red)}
+.siatka2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.siatka2{grid-template-columns:1fr}}
+.wyk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.wyk .gl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.wyk .gl b{color:var(--navy)}
+svg.ch{width:100%;height:auto;display:block}
+.leg{display:flex;gap:14px;font-size:12.5px;color:#475569;flex-wrap:wrap}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kor{border-collapse:separate;border-spacing:2px;width:auto;font-size:11.5px}
+.kor td,.kor th{border:0;padding:0;text-align:center;width:34px;height:28px;vertical-align:middle;font-variant-numeric:tabular-nums}
+.kor th{background:none;font-weight:600;color:#475569;position:static}
+.kor th.rh{text-align:right;padding-right:6px;width:auto;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.kor td{border-radius:4px}
+.zal{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+.zal span{background:#eef3f8;border-radius:8px;padding:4px 10px;font-size:13px;color:#1e3a5f}
+.lista{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.lista label{display:flex;gap:9px;align-items:flex-start;font-size:14px;color:#334155}
+.lista input{margin-top:4px}
+.przel{display:inline-flex;border:1px solid #c9d5e2;border-radius:9px;overflow:hidden}
+.przel button{border:0;background:#fff;color:var(--navy);font:inherit;font-weight:600;padding:8px 14px;cursor:pointer}
+.przel button.on{background:var(--navy);color:#fff}
+#str-p,#str-n{padding:6px 12px}
+.raport{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;font-family:ui-monospace,Consolas,monospace;margin:8px 0 0;max-height:420px;overflow:auto}
+.ostrz{background:#fff8e6;border:1px solid #f1d58a;color:#5c4300;border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px}
+.ostrz ul{margin:4px 0 0;padding-left:20px}
+.lista li{font-size:14px;color:#334155;padding-left:22px;position:relative}
+.lista li::before{content:"✓";position:absolute;left:2px;color:var(--green);font-weight:700}
+.stale{outline:3px solid #f1d58a;outline-offset:4px;border-radius:12px}
+.stale-info{background:#fff8e6;border:1px solid #f1d58a;color:#7a5600;border-radius:10px;padding:8px 12px;font-size:14px;margin:0 0 12px}
+.cta-box{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,#f3fbf5,#eef6ff);border:1px solid #cfe1f6;border-radius:12px;padding:16px 18px;margin-top:18px}
+.cta-box div{flex:1;min-width:260px}
+.cta-box b{color:var(--navy);font-size:16px}
+.cta-box p{margin:4px 0 0;color:#334155;font-size:14px}
+/* wiedza */
+.wiedza{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.wiedza{grid-template-columns:1fr}}
+.wiedza article{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.wiedza article.szer{grid-column:1/-1}
+.wiedza h3{margin:0 0 8px}
+.wiedza p{margin:0 0 8px;color:#334155}
+.wiedza ol,.wiedza ul{margin:4px 0 0;padding-left:20px;color:#334155}
+.wiedza li{margin:5px 0}
+.problemy{columns:2;column-gap:28px}
+@media (max-width:760px){.problemy{columns:1}}
+.problemy li{break-inside:avoid}
+.uczciwie{border-left:4px solid var(--green);background:#f3fbf5;padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0;color:#14532d;font-weight:600}
+.contact{margin:26px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.contact div{flex:1;min-width:260px}
+.contact h2{margin:0 0 4px;color:var(--navy);font-size:20px}
+.contact p{margin:0;color:#334155}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:0 0 10px}
+.links a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none}
+.links a:hover{border-color:var(--navy)}
+.links b{display:block;color:var(--navy);margin-bottom:2px}
+.links span{color:var(--mut);font-size:14px}
+footer{border-top:1px solid var(--line);background:#fff;color:var(--mut);font-size:13px;padding:18px 0 26px;margin-top:20px}
+footer p{margin:4px 0}
+.licze{display:inline-flex;align-items:center;gap:8px;color:var(--navy);font-weight:600}
+.licze::before{content:"";width:16px;height:16px;border:3px solid #c9d5e2;border-top-color:var(--green);border-radius:50%;animation:obr 0.8s linear infinite}
+@keyframes obr{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="back" href="../"><span class="dl">← Wszystkie aplikacje pokazowe</span><span class="kr">← Pracownia</span></a>
+    <a href="https://raporty24.pl/" title="Raporty24"><img src="../logo.webp" alt="Raporty24" width="133" height="30"></a>
+    <nav>
+      <a href="https://raporty24.pl/">raporty24.pl</a>
+      <a href="https://raporty24.pl/blog/">Blog</a>
+      <a href="https://raporty24.pl/darmowe-szablony/">Darmowe szablony</a>
+      <a class="cta" href="https://raporty24.pl/kontakt/#formularz">Napisz do nas</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="lab">Pracownia Raporty24 · aplikacja pokazowa</span>
+    <h1>Dane syntetyczne: bezpieczny plik dla wykonawcy</h1>
+    <p>Zlecasz komuś raport, makro albo aplikację i nie chcesz wysyłać prawdziwych danych firmy? Zobacz, jak powstaje plik o tych samych kolumnach, formatach i zależnościach, w którym kontrahenci i kwoty są zmienione albo wylosowane od nowa. Wynik oglądasz na ekranie, razem z oceną wierności i ryzyka.</p>
+    <div class="badges">
+      <span><b>●</b> Plik nie opuszcza Twojej przeglądarki</span>
+      <span>Wynik tylko na ekranie, bez pobierania plików</span>
+      <span>Bez logowania i instalacji</span>
+      <span>Maskowanie albo pełna synteza</span>
+      <span>Metryki wierności i ryzyka</span>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<!-- KROK 1 -->
+<section class="card" id="krok1">
+  <h2><span class="nr">1</span>Wybierz dane</h2>
+  <p class="sub">Zacznij od zbioru testowego albo użyj własnych danych. Wszystko liczy przeglądarka na tym komputerze, nic nie trafia na serwer.</p>
+  <div class="zrodla">
+    <div class="zr pol">
+      <h3>Zbiór testowy</h3>
+      <p>Fikcyjne faktury hurtowni budowlanej z typowym bałaganem: różne formaty dat i NIP-ów, literówki w nazwach, puste pola, duplikaty i jeden bardzo duży kontrahent.</p>
+      <div class="row">
+        <select id="ile-test" aria-label="Liczba wierszy zbioru testowego">
+          <option value="500">500 wierszy</option>
+          <option value="2000" selected>2 000 wierszy</option>
+          <option value="10000">10 000 wierszy</option>
+          <option value="50000">50 000 wierszy</option>
+        </select>
+        <button class="btn" id="b-test">Wygeneruj zbiór testowy</button>
+      </div>
+    </div>
+    <div class="zr">
+      <h3>Wklej z Excela</h3>
+      <p>Zaznacz w Excelu tabelę razem z nagłówkami, skopiuj (Ctrl+C) i wklej poniżej (Ctrl+V).</p>
+      <textarea id="wklej" placeholder="Nr faktury	Data	Kontrahent	Kwota&#10;FV/1/2026	02.01.2026	Firma ABC	1 250,00"></textarea>
+      <div class="row"><button class="btn sec" id="b-wklej">Użyj wklejonych danych</button></div>
+    </div>
+    <div class="zr">
+      <h3>Wczytaj plik CSV</h3>
+      <p>Plik z Excela zapisz jako „CSV UTF-8 (rozdzielany przecinkami)”. Pasuje też zwykły CSV lub TXT ze średnikiem, przecinkiem albo tabulatorem, w kodowaniu UTF-8 lub Windows-1250. Separator i kodowanie aplikacja rozpozna sama.</p>
+      <label class="drop" id="drop" tabindex="0">Przeciągnij plik tutaj albo kliknij, żeby go wybrać<input type="file" id="plik" accept=".csv,.txt,.tsv" hidden></label>
+    </div>
+  </div>
+  <div class="limity"><b>Limity:</b> do 60 kolumn i 200 000 wierszy, plik do 30 MB. Przy 50 000 wierszy przeliczenie trwa kilka sekund, przy 200 000 do pół minuty. Pierwszy wiersz musi zawierać nazwy kolumn, co najmniej 20 wierszy danych.<br><b>Kolumny:</b> dowolne nazwy, dowolna kolejność i dowolne typy danych. W kroku 2 sam przypiszesz każdej kolumnie typ, czyli zrobisz mapowanie kolumn. Puste pola są dozwolone.</div>
+  <div id="kom1"></div>
+</section>
+
+<!-- KROK 2 -->
+<section class="card hidden" id="krok2">
+  <h2><span class="nr">2</span>Przypisz typy kolumn</h2>
+  <p class="sub" id="opis2"></p>
+  <div class="tw"><table id="t-kol"><thead><tr><th>Kolumna</th><th>Przykładowe wartości</th><th>Rozpoznany typ</th><th title="Kolumna z danymi, których nie należy wysyłać bez zmian">Wrażliwa</th><th>Co zrobić</th></tr></thead><tbody></tbody></table></div>
+  <p class="mini" style="margin-top:8px">Aplikacja zgaduje typ po zawartości kolumny, a nie po jej nazwie ani miejscu w pliku. Jeśli się pomyli, wybierz właściwy typ z listy. Kolumnę, której nie chcesz pokazywać, ustaw na „Usuń kolumnę”. Żółty pasek przy nazwie oznacza kolumnę wrażliwą. „Szum w każdym wierszu” zmienia każdą wartość o inny, losowy procent. To bezpieczniejsze niż jeden mnożnik dla całej kolumny, który łatwo odwrócić.</p>
+  <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--navy);font-weight:600">Pokaż pierwsze wiersze oryginału</summary><div class="tw" style="margin-top:8px"><table class="pod" id="t-oryg"></table></div></details>
+</section>
+
+<!-- KROK 3 -->
+<section class="card hidden" id="krok3">
+  <h2><span class="nr">3</span>Wybierz sposób</h2>
+  <p class="sub">Maskowanie zmienia prawdziwe wiersze. Synteza tworzy nowe wiersze na podstawie statystyk całego pliku.</p>
+  <div class="tryby">
+    <label class="tryb"><input type="radio" name="tryb" value="synteza" checked><b>Pełna synteza</b><span class="tag">zalecana</span>
+      <p>Powstają nowe wiersze o tych samych rozkładach, sezonowości i zależnościach. Żaden wiersz nie opisuje prawdziwej transakcji, a nazwy firm, NIP-y i telefony są fikcyjne.</p></label>
+    <label class="tryb"><input type="radio" name="tryb" value="maskowanie"><b>Maskowanie</b>
+      <p>Zostają prawdziwe wiersze, a dane wrażliwe są podmienione, przesunięte albo zaszumione. Wybierz, gdy wykonawca musi sprawdzić logikę na prawdziwych transakcjach.</p></label>
+  </div>
+  <div class="opcje">
+    <label class="tylko-s"><span>Liczba wierszy do wygenerowania:</span> <input type="number" id="o-liczba" min="10" max="200000" step="10"></label>
+    <label class="tylko-m"><input type="checkbox" id="o-tasuj" checked><span>Wymieszaj kolejność wierszy</span></label>
+    <label class="tylko-m"><input type="checkbox" id="o-wiersze" checked><span>Usuń losowo 3% wierszy (sumy przestaną się zgadzać z oryginałem)</span></label>
+    <label><input type="checkbox" id="o-skrajne" checked><span>Przytnij wartości skrajne powyżej 99. percentyla (największe transakcje najłatwiej rozpoznać)</span></label>
+    <label><input type="checkbox" id="o-rzadkie"><span>Połącz rzadkie kategorie w „Inne”, gdy występują rzadziej niż <input type="number" id="o-prog" value="5" min="2" max="100"> razy</span></label>
+  </div>
+  <div class="akcja">
+    <button class="btn big" id="b-gen">Wygeneruj dane</button>
+    <span id="stan"></span>
+  </div>
+</section>
+
+<!-- KROK 4 -->
+<section class="card hidden" id="wyniki">
+  <h2><span class="nr">4</span>Wynik i metryki</h2>
+  <div id="stale-info" class="stale-info hidden">Ustawienia zostały zmienione. Kliknij „Wygeneruj dane”, żeby przeliczyć wynik.</div>
+  <div id="ryzyko"></div>
+  <div id="ostrz"></div>
+  <div class="kpi" id="kpi"></div>
+
+  <h3>Wygenerowane dane</h3>
+  <div class="przegl">
+    <div class="akcja" style="gap:8px">
+      <div class="przel" role="group" aria-label="Które dane pokazać"><button class="on" data-co="s">Wynik</button><button data-co="o">Oryginał</button></div>
+      <span class="mini" id="str-info"></span>
+      <span style="margin-left:auto;display:flex;gap:6px"><button class="btn sec" id="str-p" aria-label="Poprzednia strona">←</button><button class="btn sec" id="str-n" aria-label="Następna strona">→</button></span>
+    </div>
+    <p class="mini" id="pod-opis" style="margin:8px 0"></p>
+    <div class="tw" style="max-height:560px"><table class="pod" id="t-pod"></table></div>
+  </div>
+
+  <h3>Ocena każdej kolumny</h3>
+  <div class="tw"><table id="t-wiern"></table></div>
+  <p class="mini" style="margin-top:6px">Zgodność rozkładu: dla liczb i dat 100% minus statystyka Kołmogorowa–Smirnowa, dla kategorii 100% minus całkowita odległość wariacyjna. 100% oznacza identyczny rozkład.</p>
+
+  <h3>Zależności zachowane w wyniku</h3>
+  <div class="zal" id="zal"></div>
+
+  <h3>Rozkłady: oryginał i wynik</h3>
+  <div class="siatka2">
+    <div class="wyk"><div class="gl"><b>Rozkład kolumny</b><select id="w-kol"></select></div><div id="w-rozk"></div><div class="leg"><span><i style="background:#12324f99"></i>oryginał</span><span><i style="background:#14923b"></i>wynik</span></div></div>
+    <div class="wyk"><div class="gl"><b>Zależność dwóch kolumn</b><select id="w-x"></select><span class="mut">×</span><select id="w-y"></select></div><div id="w-rozrzut"></div><div class="leg"><span><i style="background:#12324f"></i>oryginał (po lewej)</span><span><i style="background:#14923b"></i>wynik (po prawej)</span></div></div>
+  </div>
+
+  <h3>Korelacje między kolumnami liczbowymi</h3>
+  <div class="siatka2" id="korelacje"></div>
+  <p class="mini" id="kor-opis"></p>
+
+  <h3>Odległość od najbliższego prawdziwego wiersza</h3>
+  <div class="wyk"><div id="w-dcr" style="max-width:820px"></div><div class="leg"><span><i style="background:#12324f99"></i>oryginał do oryginału (punkt odniesienia)</span><span><i style="background:#14923b"></i>wynik do oryginału</span><span><i style="background:#c62828"></i>próg „bardzo blisko”</span></div></div>
+  <p class="mini">Dla wierszy wyniku szukamy najbardziej podobnego wiersza w oryginale (w dużych plikach na próbce). Zielona linia nie powinna być przesunięta w lewo względem granatowych słupków. Jeśli rośnie przy zerze, część wierszy jest prawie skopiowana. Odległość liczymy w kolumnach z liczbami, datami i kategoriami.</p>
+
+  <h3>Bałagan jak w prawdziwym pliku</h3>
+  <p class="mini" style="margin-top:-4px">Plik dla wykonawcy powinien mieć te same błędy i niespójności co prawdziwy. Inaczej rozwiązanie zadziała na czystym pliku, a zawiedzie na Twoich danych.</p>
+  <div class="tw"><table id="t-bal"></table></div>
+
+  <h3>Raport zmian</h3>
+  <details><summary style="cursor:pointer;color:var(--navy);font-weight:600">Pokaż, co zrobiono z każdą kolumną</summary><pre id="raport" class="raport"></pre></details>
+
+  <h3>Zanim wyślesz taki plik wykonawcy</h3>
+  <ul class="lista" id="lista"></ul>
+
+  <div class="cta-box">
+    <div><b>Potrzebujesz takiego pliku co miesiąc albo dla kilku systemów naraz?</b><p>Przygotujemy automat, który z Twoich eksportów tworzy bezpieczne pliki dla wykonawców i sprawdza je tak samo jak ta aplikacja.</p></div>
+    <a class="btn" href="https://raporty24.pl/kontakt/#formularz">Napisz do nas</a>
+  </div>
+</section>
+
+<!-- WIEDZA -->
+<h2 style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:34px 0 12px">Jak to działa i na co uważać</h2>
+<div class="wiedza">
+  <article>
+    <h3>Czym są dane syntetyczne?</h3>
+    <p>To dane wygenerowane od nowa na podstawie statystyk prawdziwego pliku. Mają te same kolumny, formaty, rozkłady i zależności, na przykład VAT równy 23% wartości netto albo termin płatności 14 lub 30 dni od wystawienia. Wiersze nie opisują jednak prawdziwych transakcji.</p>
+    <p>Wykonawca buduje na nich raport, makro, model w Power BI albo aplikację. Gotowe rozwiązanie uruchamiasz u siebie na prawdziwych danych.</p>
+  </article>
+  <article>
+    <h3>Maskowanie czy pełna synteza?</h3>
+    <div class="tw"><table>
+      <tr><th></th><th>Maskowanie</th><th>Pełna synteza</th></tr>
+      <tr><td>Wiersze</td><td>prawdziwe, ze zmienionymi polami</td><td>nowe, wylosowane</td></tr>
+      <tr><td>Sumy i statystyki</td><td>prawie takie same</td><td>bardzo podobne</td></tr>
+      <tr><td>Ryzyko rozpoznania</td><td>wyższe: każdy wiersz to prawdziwa transakcja</td><td>niższe</td></tr>
+      <tr><td>Kiedy wybrać</td><td>gdy trzeba odtworzyć konkretny błąd albo uzgodnić wynik</td><td>w większości zleceń: raporty, makra, aplikacje, szkolenia</td></tr>
+    </table></div>
+  </article>
+  <article class="szer">
+    <h3>Czy z danych syntetycznych da się odtworzyć oryginał?</h3>
+    <p>Syntezy nie da się „odszyfrować”, bo żaden wiersz wyniku nie powstaje z jednego konkretnego wiersza oryginału. Każdy jest losowany z rozkładów całego pliku. Ryzyko nie spada jednak do zera. Zdradzić mogą wartości skrajne, rzadkie połączenia cech, przypadkowe kopie wierszy i wiedza z zewnątrz, na przykład gdy ktoś wie, że jego firma kupiła u Ciebie 3 palety 14 marca.</p>
+    <p>Dlatego aplikacja sprawdza, jak daleko wygenerowane wiersze leżą od najbliższych prawdziwych. Szuka też dokładnych kopii, wartości skrajnych i rzadkich połączeń cech. Na tej podstawie ocenia ryzyko i podpowiada poprawki.</p>
+    <div class="uczciwie">Dane syntetyczne znacznie zmniejszają ryzyko, ale go nie usuwają. Traktuj je jak dane poufne i wysyłaj z umową o zachowaniu poufności.</div>
+  </article>
+  <article class="szer">
+    <h3>16 problemów, na które zwracamy uwagę</h3>
+    <ol class="problemy">
+      <li><b>Wartości skrajne.</b> Największego kontrahenta albo największą fakturę łatwo rozpoznać nawet po zaszumieniu.</li>
+      <li><b>Rzadkie połączenia cech.</b> Jeśli tylko jeden kontrahent z Kalisza kupuje papę, jego wiersze wskazują konkretną firmę.</li>
+      <li><b>Kopie wierszy.</b> Źle dobrany model potrafi powtórzyć prawdziwe wiersze.</li>
+      <li><b>Wspólny mnożnik.</b> Gdy wszystkie kwoty pomnożono przez 1,1, jedna znana kwota zdradza całą kolumnę.</li>
+      <li><b>Stałe przesunięcie dat.</b> Jedna znana data zdradza wszystkie pozostałe.</li>
+      <li><b>Wiedza z zewnątrz.</b> Wykonawca może znać pojedyncze fakty, na przykład własne zamówienia u Ciebie.</li>
+      <li><b>Teksty swobodne.</b> W uwagach bywają nazwiska, telefony i adresy budów.</li>
+      <li><b>Kolejność wierszy.</b> Oryginalny porządek zdradza chronologię i ułatwia dopasowanie.</li>
+      <li><b>Numery dokumentów.</b> Prawdziwe numery faktur łączą plik z innymi dokumentami.</li>
+      <li><b>NIP-y.</b> To dane publiczne, więc prawdziwy NIP od razu wskazuje firmę.</li>
+      <li><b>Nazwy kolumn i pliku.</b> „Rabat_dla_Kowalskiego.xlsx” mówi więcej niż dane.</li>
+      <li><b>Ukryta zawartość Excela.</b> Ukryte arkusze, wiersze, komentarze, nazwy zakresów i właściwości pliku.</li>
+      <li><b>Kilka wersji z jednego źródła.</b> Uśrednienie kilku zaszumionych plików zbliża wartości do prawdziwych.</li>
+      <li><b>Małe pliki.</b> Przy kilkudziesięciu wierszach każdy wiersz jest wyjątkowy.</li>
+      <li><b>Znane sumy.</b> Suma kolumny zgodna z przychodem ze sprawozdania potwierdza, czyje to dane.</li>
+      <li><b>Zależności rachunkowe.</b> Zachowujemy je, żeby plik działał, ale mogą ujawnić stawki, rabaty i marże.</li>
+    </ol>
+  </article>
+  <article>
+    <h3>RODO i umowy</h3>
+    <p>Dane po maskowaniu, w których zostały prawdziwe wiersze, to zwykle dane spseudonimizowane. Jeśli dotyczą osób, w tym przedsiębiorców prowadzących działalność jednoosobową, nadal są danymi osobowymi (motyw 26 RODO). Wtedy z wykonawcą zawiera się umowę powierzenia przetwarzania.</p>
+    <p>Dane, z których nie da się nikogo zidentyfikować, nie podlegają RODO. Ocena, czy tak jest, należy do administratora danych. Ta strona nie jest poradą prawną.</p>
+    <p>Niezależnie od rodzaju danych podpisz z wykonawcą umowę o zachowaniu poufności.</p>
+  </article>
+  <article>
+    <h3>Jak sprawdzić, że plik nie opuszcza komputera?</h3>
+    <p>Wszystkie obliczenia wykonuje przeglądarka, a strona nie korzysta z zewnętrznych bibliotek ani usług. Sprawdzisz to na dwa sposoby:</p>
+    <ul>
+      <li>po otwarciu strony odłącz internet: aplikacja nadal wczytuje plik i liczy metryki,</li>
+      <li>naciśnij F12, otwórz kartę „Sieć” i wczytaj plik: nie pojawi się żadne nowe żądanie.</li>
+    </ul>
+  </article>
+</div>
+
+<section class="contact">
+  <div>
+    <h2>Chcesz bezpiecznie zlecić raport albo aplikację?</h2>
+    <p>Raporty24 automatyzuje raporty w Excelu, Power Query, Pythonie i Power BI. Pomożemy przygotować dane dla wykonawcy albo sami zbudujemy rozwiązanie, pracując na Twoich danych u Ciebie w firmie.</p>
+  </div>
+  <a class="btn" href="https://raporty24.pl/kontakt/#formularz">Napisz do nas</a>
+</section>
+
+<div class="links">
+  <a href="https://raporty24.pl/"><b>raporty24.pl</b><span>Czym się zajmujemy i kto za tym stoi.</span></a>
+  <a href="https://raporty24.pl/blog/dane-syntetyczne-bezpieczne-dane-dla-wykonawcy/"><b>Dane syntetyczne w praktyce</b><span>Jak przekazać plik wykonawcy i na co uważać.</span></a>
+  <a href="https://raporty24.pl/blog/"><b>Blog Raporty24</b><span>Artykuły o raportach, danych i automatyzacji.</span></a>
+  <a href="https://raporty24.pl/aplikacje-pokazowe/"><b>Wszystkie aplikacje pokazowe</b><span>Opis aplikacji i zapowiedzi kolejnych.</span></a>
+  <a href="https://raporty24.pl/darmowe-szablony/"><b>Darmowe szablony Excel</b><span>Arkusze do pobrania i użycia w swojej firmie.</span></a>
+  <a href="../mapa-kontrahentow/"><b>Mapa kontrahentów i należności</b><span>Inna aplikacja pokazowa z Pracowni Raporty24.</span></a>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Raporty24 · <a href="https://raporty24.pl/">raporty24.pl</a> · <a href="../">Pracownia Raporty24</a></p>
+    <p>Zbiór testowy jest fikcyjny. Dane, które wczytasz, są przetwarzane wyłącznie w Twojej przeglądarce i nie są nigdzie wysyłane ani zapisywane.</p>
+  </div>
+</footer>
+
+<noscript><p style="text-align:center;padding:20px">Aplikacja wymaga włączonej obsługi JavaScript.</p></noscript>
+<script src="silnik.js"></script>
+<script>
+(function(){
+"use strict";
+const S=window.SYNT;
+const $=s=>document.querySelector(s);
+const MAXK=60, MAXW=200000, MAXMB=30;
+const C_O="#12324f", C_S="#14923b";
+const ST={kol:null,w:null,spec:null,zrodlo:"",res:null,met:null,czas:0,uwagi:[]};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pusty=v=>v==null||String(v).trim()==="";
+const fmtL=v=>S.fmtL(v), fmtI=v=>S.fmtI(v), pct=v=>S.pct(v);
+const sek=s=>s<0.1?"poniżej 0,1 s":fmtL(Math.round(s*10)/10)+" s";
+
+/* ---------- komunikaty ---------- */
+function kom(html,typ){ $("#kom1").innerHTML=html?`<div class="komunikat ${typ||"info"}">${html}</div>`:""; }
+
+/* ---------- wczytanie danych ---------- */
+function przygotuj(rows,zrodlo){
+  rows=rows.filter(r=>r.some(v=>!pusty(v)));
+  if(rows.length<2) throw new Error("Potrzebny jest wiersz nagłówków i co najmniej jeden wiersz danych.");
+  const uwagi=[];
+  let kol=rows[0].map((k,i)=>String(k).trim()||`Kolumna ${i+1}`);
+  while(kol.length>1&&/^Kolumna \d+$/.test(kol[kol.length-1])&&rows.every(r=>pusty(r[kol.length-1]))) kol.pop();
+  const wid=new Map(); kol=kol.map(k=>{ const c=wid.get(k)||0; wid.set(k,c+1); return c?`${k} (${c+1})`:k; });
+  if(kol.length>MAXK){ uwagi.push(`Plik ma ${kol.length} kolumn. Wczytano pierwsze ${MAXK}.`); kol=kol.slice(0,MAXK); }
+  let w=rows.slice(1);
+  if(w.length>MAXW){ uwagi.push(`Plik ma ${fmtI(w.length)} wierszy. Wczytano pierwsze ${fmtI(MAXW)}.`); w=w.slice(0,MAXW); }
+  const K=kol.length; w=w.map(r=>{ const x=r.slice(0,K); while(x.length<K) x.push(""); return x.map(v=>v==null?"":String(v)); });
+  if(w.length<20) throw new Error(`Wierszy danych: ${w.length}. Potrzeba co najmniej 20, żeby statystyki miały sens.`);
+  if(w.length<50) uwagi.push("Plik ma mniej niż 50 wierszy. Przy tak małym pliku metryki są tylko orientacyjne, a każdy wiersz łatwiej rozpoznać.");
+  if(kol.length<2) throw new Error("Rozpoznano tylko jedną kolumnę. Sprawdź, czy kolumny są rozdzielone średnikiem, przecinkiem albo tabulatorem.");
+  ST.kol=kol; ST.w=w; ST.zrodlo=zrodlo; ST.uwagi=uwagi; ST.res=null; ST.met=null;
+  ST.spec=S.rozpoznajKolumny(kol,w);
+  $("#o-liczba").value=Math.min(MAXW,w.length);
+  kom(uwagi.length?uwagi.map(esc).join("<br>"):"", "info");
+  $("#krok2").classList.remove("hidden"); $("#krok3").classList.remove("hidden"); $("#wyniki").classList.add("hidden");
+  rysujKolumny(); rysujOryginal();
+  $("#krok2").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function bezpiecznie(f){ try{ f(); }catch(e){ kom(esc(e.message||String(e)),"err"); console.error(e); } }
+
+$("#b-test").onclick=()=>bezpiecznie(()=>{ const d=S.przykladowyZbior(+$("#ile-test").value); przygotuj([d.kol,...d.wiersze],"test"); });
+$("#b-wklej").onclick=()=>bezpiecznie(()=>{ const t=$("#wklej").value; if(!t.trim()) throw new Error("Pole jest puste. Skopiuj tabelę z Excela razem z nagłówkami i wklej ją tutaj."); przygotuj(S.parsujCSV(t).wiersze,"wklejone"); });
+const drop=$("#drop"), plik=$("#plik");
+drop.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); plik.click(); } });
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop",e=>{ const f=e.dataTransfer.files[0]; if(f) czytajPlik(f); });
+plik.addEventListener("change",()=>{ if(plik.files[0]) czytajPlik(plik.files[0]); plik.value=""; });
+function czytajPlik(f){
+  if(/\.(xlsx|xlsm|xls|ods)$/i.test(f.name)){ kom("To arkusz kalkulacyjny, a nie plik CSV. W Excelu wybierz Plik → Zapisz jako → „CSV UTF-8 (rozdzielany przecinkami)” albo zaznacz tabelę i wklej ją w polu „Wklej z Excela”.","err"); return; }
+  if(f.size>MAXMB*1024*1024){ kom(`Plik ma ${fmtL(f.size/1048576)} MB. Limit to ${MAXMB} MB.`,"err"); return; }
+  kom('<span class="licze">Wczytuję plik…</span>');
+  const czytaj=(kod,dalej)=>{ const r=new FileReader(); r.onload=()=>dalej(r.result); r.onerror=()=>kom("Nie udało się odczytać pliku.","err"); r.readAsText(f,kod); };
+  czytaj("utf-8",t=>{ if(t.includes("�")) czytaj("windows-1250",t2=>bezpiecznie(()=>przygotuj(S.parsujCSV(t2.replace(/^﻿/,"")).wiersze,"plik")));
+    else bezpiecznie(()=>przygotuj(S.parsujCSV(t.replace(/^﻿/,"")).wiersze,"plik")); });
+}
+
+/* ---------- krok 2: kolumny ---------- */
+function przyklady(ci){ const out=[]; for(const r of ST.w){ const v=r[ci]; if(!pusty(v)&&!out.includes(v)) out.push(v); if(out.length>=3) break; } return out.map(esc).join(" · "); }
+function rysujKolumny(){
+  const n=ST.w.length, wr=ST.spec.filter(c=>c.wrazliwa).length;
+  $("#opis2").innerHTML=`Wiersze: <b>${fmtI(n)}</b>, kolumny: <b>${ST.kol.length}</b>, w tym wrażliwe: <b>${wr}</b>. Sprawdź rozpoznane typy i zdecyduj, co zrobić z każdą kolumną.`;
+  const typy=Object.entries(S.TYPY);
+  $("#t-kol tbody").innerHTML=ST.spec.map((c,i)=>{
+    const met=S.metodyDlaTypu(c.typ);
+    const par=c.metoda==="szum"?`<label class="par">± <input type="number" min="1" max="60" value="${c.param}" data-i="${i}" data-f="param"> %</label>`
+      :c.metoda==="przesun"?`<label class="par">± <input type="number" min="1" max="365" value="${c.param}" data-i="${i}" data-f="param"> dni</label>`:"";
+    return `<tr class="${c.wrazliwa?"wr":""}"><td><b>${esc(c.nazwa)}</b>${c.puste?`<div class="mini">puste: ${pct(c.puste/n)}</div>`:""}</td>
+      <td class="prz" title="${przyklady(c.ci)}">${przyklady(c.ci)}</td>
+      <td><select data-i="${i}" data-f="typ" aria-label="Typ kolumny ${esc(c.nazwa)}">${typy.map(([k,t])=>`<option value="${k}"${k===c.typ?" selected":""}>${t}</option>`).join("")}</select></td>
+      <td class="c"><input type="checkbox" data-i="${i}" data-f="wrazliwa"${c.wrazliwa?" checked":""} aria-label="Kolumna wrażliwa"></td>
+      <td><select data-i="${i}" data-f="metoda" aria-label="Co zrobić z kolumną ${esc(c.nazwa)}">${met.map(m=>`<option value="${m.k}"${m.k===c.metoda?" selected":""}>${m.n}</option>`).join("")}</select>${par}</td></tr>`;
+  }).join("");
+}
+const WRAZ=new Set(["nip","email","tel","firma","osoba","adres","tekst","kwota"]);
+$("#t-kol").addEventListener("change",e=>{
+  const el=e.target, i=+el.dataset.i, f=el.dataset.f; if(isNaN(i)) return; const c=ST.spec[i];
+  if(f==="typ"){ c.typ=el.value; c.metoda=S.metodyDlaTypu(c.typ)[0].k; c.wrazliwa=WRAZ.has(c.typ); c.param=c.typ==="data"?10:c.typ==="kwota"?15:c.typ==="liczba"?10:0; rysujKolumny(); }
+  else if(f==="metoda"){ c.metoda=el.value; if(c.metoda==="szum"&&!c.param) c.param=10; if(c.metoda==="przesun"&&!c.param) c.param=10; rysujKolumny(); }
+  else if(f==="wrazliwa"){ c.wrazliwa=el.checked; rysujKolumny(); }
+  else if(f==="param"){ c.param=Math.max(1,Math.min(+el.max,+el.value||1)); }
+  nieaktualne();
+});
+function tabela(kol,w,ile,zm){
+  const h=`<tr>${kol.map(k=>`<th>${esc(k)}</th>`).join("")}</tr>`;
+  const b=w.slice(0,ile).map((r,ri)=>`<tr>${r.map((v,ci)=>`<td${zm&&zm(ri,ci,v)?' class="zm"':""} title="${esc(v)}">${esc(v)}</td>`).join("")}</tr>`).join("");
+  return h+b;
+}
+function rysujOryginal(){ $("#t-oryg").innerHTML=tabela(ST.kol,ST.w,8); }
+
+/* ---------- krok 3 ---------- */
+function tryb(){ return document.querySelector('input[name=tryb]:checked').value; }
+function pokazOpcje(){ const s=tryb()==="synteza"; document.querySelectorAll(".tylko-s").forEach(e=>e.classList.toggle("hidden",!s)); document.querySelectorAll(".tylko-m").forEach(e=>e.classList.toggle("hidden",s)); }
+document.querySelectorAll('input[name=tryb]').forEach(r=>r.addEventListener("change",()=>{ pokazOpcje(); nieaktualne(); }));
+document.querySelectorAll("#krok3 .opcje input").forEach(i=>i.addEventListener("change",nieaktualne));
+pokazOpcje();
+function nieaktualne(){ if(ST.res){ $("#stale-info").classList.remove("hidden"); $("#wyniki").classList.add("stale"); } }
+function opcje(){
+  return {tryb:tryb(),liczba:Math.max(10,Math.min(MAXW,Math.round(+$("#o-liczba").value||ST.w.length))),tasuj:$("#o-tasuj").checked,ileWierszy:$("#o-wiersze").checked,
+    skrajne:$("#o-skrajne").checked,rzadkie:$("#o-rzadkie").checked,progRzadkie:Math.max(2,+$("#o-prog").value||5)};
+}
+$("#b-gen").onclick=generuj;
+function generuj(){
+  if(!ST.w) return;
+  const b=$("#b-gen"); b.disabled=true; $("#stan").innerHTML='<span class="licze">Liczę wynik i metryki…</span>';
+  setTimeout(()=>{
+    const t0=performance.now();
+    try{
+      const opc=opcje();
+      const res=S.przetworz(ST.kol,ST.w,ST.spec,opc); res.opc=opc;
+      const met=S.metryki(ST.kol,ST.w,res,ST.spec);
+      ST.res=res; ST.met=met; ST.czas=(performance.now()-t0)/1000;
+      rysujWyniki();
+      $("#stan").textContent=`Gotowe w ${sek(ST.czas)}.`;
+      $("#wyniki").scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(e){ console.error(e); $("#stan").innerHTML=`<span style="color:var(--red)">Nie udało się przeliczyć: ${esc(e.message)}</span>`; }
+    finally{ b.disabled=false; }
+  },40);
+}
+
+/* ---------- krok 4: wyniki ---------- */
+const NAZWY_METOD={zostaw:"bez zmian",fikcyjne:"fikcyjne wartości",szum:"szum",przesun:"przesunięcie dat",przenumeruj:"nowe numery",wyczysc:"wyczyszczona",fraza:"neutralne zdania",usun:"usunięta"};
+const FIX={wrazliwe:"Zmień kolumny wrażliwe",synteza:"Przełącz na pełną syntezę",szum:"Zwiększ szum",skrajne:"Przytnij wartości skrajne",rzadkie:"Połącz rzadkie kategorie",tasuj:"Wymieszaj kolejność wierszy"};
+function coZrobiono(c,R){
+  const wyl=R.Z.pochodne.has(c.ci)?" <span class='mini'>(wyliczana z innych kolumn)</span>":"";
+  if(R.opc.tryb==="synteza"&&["szum","przesun","zostaw"].includes(c.metoda)&&["kwota","liczba","data","kat","osoba"].includes(c.typ)) return (R.Z.pochodne.has(c.ci)?"wyliczona od nowa":"wylosowana z rozkładu")+wyl;
+  return NAZWY_METOD[c.metoda]+(c.metoda==="szum"?` ±${c.param}% w każdym wierszu`:c.metoda==="przesun"?` ±${c.param} dni w każdym wierszu`:"")+wyl;
+}
+function rysujWyniki(){
+  const M=ST.met, R=ST.res, p=M.priv;
+  $("#wyniki").classList.remove("hidden","stale"); $("#stale-info").classList.add("hidden");
+  const tyt=["Niskie ryzyko","Średnie ryzyko: warto poprawić","Wysokie ryzyko: nie wysyłaj w tej postaci"][M.poziom];
+  $("#ryzyko").innerHTML=`<div class="ryzyko p${M.poziom}"><h3>${tyt}</h3><ul>${M.ryzyka.map(r=>`<li>${esc(r.t)}${r.fix?` <button class="fix" data-fix="${r.fix}">${FIX[r.fix]}</button>`:""}</li>`).join("")}</ul></div>`;
+  const kl=(v,a,b)=>v<=a?"ok":v<=b?"uw":"zle";
+  const wiern=M.wiern==null?null:M.wiern;
+  $("#kpi").innerHTML=[
+    {t:"Wierność statystyczna",v:wiern==null?"–":pct(wiern),c:wiern==null?"":wiern>=.9?"ok":wiern>=.8?"uw":"zle",o:"Średnia zgodność rozkładów kolumn i korelacji z oryginałem."},
+    {t:"Wiersze bardzo bliskie oryginałowi",v:pct(p.blisko),c:R.opc.tryb==="maskowanie"?"uw":kl(p.blisko,Math.max(.01,2*p.bazowe),.05),o:`Punkt odniesienia: ${pct(p.bazowe)} przy porównaniu dwóch połówek oryginału.`},
+    {t:"Dokładne kopie wierszy",v:pct(p.kopie),c:kl(p.kopie,Math.max(.001,2*p.bazoweKopie+.01),.05),o:`Wiersze identyczne z wierszami oryginału w porównywanych kolumnach. Punkt odniesienia: ${pct(p.bazoweKopie)}.`},
+    {t:"Mediana odległości",v:fmtL(Math.round(p.medDcr*100)/100),c:p.medDcr>=p.refMed*0.5?"ok":"uw",o:`Oryginał do oryginału: ${fmtL(Math.round(p.refMed*100)/100)}. Im bliżej tej wartości, tym lepiej.`},
+    {t:"Kolumny wrażliwe bez zmian",v:String(p.nietkniete.length),c:p.nietkniete.length?"zle":"ok",o:p.nietkniete.length?esc(p.nietkniete.join(", ")):"Wszystkie kolumny wrażliwe zostały zmienione."},
+    {t:"Wiersze",v:`${fmtI(ST.w.length)} → ${fmtI(R.wiersze.length)}`,c:"",o:`Kolumny: ${ST.kol.length} → ${R.kol.length}. Czas: ${sek(ST.czas)}.`},
+  ].map(k=>`<div class="k ${k.c}"><div class="t">${k.t}</div><div class="v">${k.v}</div><div class="o">${k.o}</div></div>`).join("");
+  /* kolumny */
+  $("#t-wiern").innerHTML=`<tr><th>Kolumna</th><th>Typ</th><th>Co zrobiono</th><th>Zgodność rozkładu</th><th></th><th>Szczegóły</th></tr>`+
+    ST.spec.map(c=>{ const k=M.kolumny.find(q=>q.nazwa===c.nazwa); const sim=k?k.sim:null;
+      const cls=sim==null?"":sim>=.9?"":sim>=.8?"sr":"sl";
+      return `<tr><td><b>${esc(c.nazwa)}</b></td><td>${S.TYPY[c.typ]}</td><td>${coZrobiono(c,R)}</td>
+        <td>${sim==null?'<span class="mini">nie dotyczy</span>':`<div class="pasek ${cls}"><i style="width:${Math.round(sim*100)}%"></i></div>`}</td><td class="n">${sim==null?"":pct(sim)}</td><td class="mini">${k?esc(k.info):""}</td></tr>`; }).join("");
+  /* zaleznosci */
+  const nz=ci=>esc(ST.kol[ci]);
+  const zal=R.Z.num.map(z=>z.typ==="iloczyn"?`${nz(z.cel)} = ${nz(z.a)} × ${nz(z.b)}`:z.typ==="suma"?`${nz(z.cel)} = ${nz(z.a)} + ${nz(z.b)}`:`${nz(z.cel)} = ${nz(z.a)} × ${fmtL(Math.round(z.k*10000)/10000)}`)
+    .concat(R.Z.daty.map(z=>`${nz(z.cel)} = ${nz(z.a)} + ${z.rozklad.map(x=>x[0]).sort((a,b)=>a-b).join(", ")} dni`));
+  $("#zal").innerHTML=zal.length?zal.map(t=>`<span>${t}</span>`).join(""):'<span class="mut" style="background:none">Nie wykryto zależności rachunkowych między kolumnami.</span>';
+  /* wykresy */
+  const aktywne=ST.spec.filter(c=>c.metoda!=="usun");
+  const doRozk=aktywne.filter(c=>["kwota","liczba","data","kat","osoba"].includes(c.typ));
+  $("#w-kol").innerHTML=doRozk.map(c=>`<option>${esc(c.nazwa)}</option>`).join("");
+  const num=aktywne.filter(c=>c.typ==="kwota"||c.typ==="liczba");
+  $("#w-x").innerHTML=num.map(c=>`<option>${esc(c.nazwa)}</option>`).join(""); $("#w-y").innerHTML=$("#w-x").innerHTML;
+  if(num.length>1) $("#w-y").selectedIndex=Math.min(num.length-1,num.findIndex(c=>c.typ==="kwota")>0?num.findIndex(c=>c.typ==="kwota"):1);
+  const domyslna=doRozk.find(c=>c.typ==="kwota")||doRozk[0]; if(domyslna) $("#w-kol").value=domyslna.nazwa;
+  rysujRozklad(); rysujRozrzut(); rysujKorelacje(); $("#w-dcr").innerHTML=wykresDcr(p);
+  /* balagan */
+  $("#t-bal").innerHTML=`<tr><th>Cecha</th><th>Oryginał</th><th>Wynik</th></tr>`+M.bal.map(b=>`<tr><td>${esc(b.co)}</td><td class="n">${esc(b.o)}</td><td class="n">${esc(b.s)}</td></tr>`).join("");
+  /* ostrzezenia o wartosciach, ktorych nie dalo sie odczytac */
+  $("#ostrz").innerHTML=R.ostrzezenia&&R.ostrzezenia.length?`<div class="ostrz"><b>Sprawdź mapowanie kolumn</b><ul>${R.ostrzezenia.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"";
+  /* przegladarka danych */
+  WID.co="s"; WID.str=0; rysujDane();
+  /* raport zmian i lista kontrolna */
+  $("#raport").textContent=raportZmian();
+  $("#lista").innerHTML=LISTA.map(t=>`<li>${t}</li>`).join("");
+}
+document.addEventListener("click",e=>{ const b=e.target.closest(".fix"); if(!b) return; napraw(b.dataset.fix); });
+function napraw(fix){
+  if(fix==="wrazliwe") ST.spec.forEach(c=>{ if(c.wrazliwa&&c.metoda==="zostaw") c.metoda=S.metodyDlaTypu(c.typ)[0].k; if(c.metoda==="zostaw"&&c.wrazliwa) c.metoda="usun"; });
+  if(fix==="synteza"){ document.querySelector('input[name=tryb][value=synteza]').checked=true; pokazOpcje(); }
+  if(fix==="szum") ST.spec.forEach(c=>{ if(c.metoda==="szum") c.param=Math.min(40,Math.round(c.param*1.5)); if(c.metoda==="przesun") c.param=Math.min(60,c.param*2); });
+  if(fix==="skrajne") $("#o-skrajne").checked=true;
+  if(fix==="rzadkie") $("#o-rzadkie").checked=true;
+  if(fix==="tasuj") $("#o-tasuj").checked=true;
+  rysujKolumny(); generuj();
+}
+const LISTA=[
+  "Do CSV trafił właściwy arkusz, bez ukrytych wierszy i kolumn.",
+  "Nazwy kolumn niczego nie zdradzają. Nazwę w rodzaju „Rabat dla Kowalskiego” trzeba zmienić.",
+  "Nazwa pliku nie zawiera nazwy firmy ani kontrahenta.",
+  "Kolumny opisowe (uwagi, komentarze) są wyczyszczone albo zamienione na neutralne zdania.",
+  "Wykonawca dostaje tylko jedną wersję pliku z tego źródła. Z kilku wersji da się uśrednić wartości i zbliżyć je do prawdziwych.",
+  "Nie wysyłasz oryginału „do porównania”.",
+  "Umowa o zachowaniu poufności jest podpisana, a przy danych osobowych także umowa powierzenia przetwarzania.",
+  "Plik wysyłasz zaszyfrowany albo bezpiecznym kanałem, a hasło przekazujesz osobno.",
+];
+/* ---------- wykresy ---------- */
+function kolDane(nazwa){ const c=ST.spec.find(q=>q.nazwa===nazwa); const si=ST.res.kol.indexOf(nazwa); return {c,A:ST.w.map(r=>r[c.ci]),B:ST.res.wiersze.map(r=>r[si])}; }
+$("#w-kol").addEventListener("change",rysujRozklad); $("#w-x").addEventListener("change",rysujRozrzut); $("#w-y").addEventListener("change",rysujRozrzut);
+function rysujRozklad(){ const n=$("#w-kol").value; if(!n){ $("#w-rozk").innerHTML='<p class="mini">Brak kolumn do porównania.</p>'; return; } const {c,A,B}=kolDane(n);
+  $("#w-rozk").innerHTML=(c.typ==="kwota"||c.typ==="liczba")?histogram(A.map(S.parsujLiczbe),B.map(S.parsujLiczbe)):c.typ==="data"?miesiace(A,B):kategorie(A,B,c.metoda==="fikcyjne"); }
+const W=560,H=250,ML=50,MR=12,MT=12,MB=34;
+function osY(ymax,f){ let s=""; for(const t of [0,.5,1]){ const y=MT+(H-MT-MB)*(1-t); s+=`<line x1="${ML}" x2="${W-MR}" y1="${y}" y2="${y}" stroke="#e2e8f0"/><text x="${ML-6}" y="${y+4}" font-size="13" text-anchor="end" fill="#64748b">${f(ymax*t)}</text>`; } return s; }
+const procent=v=>(v*100).toLocaleString("pl-PL",{maximumFractionDigits:1})+"%";
+function skrot(v){ const a=Math.abs(v); return a>=1e6?fmtL(Math.round(v/1e5)/10)+" mln":a>=1e4?fmtL(Math.round(v/100)/10)+" tys.":fmtL(Math.round(v*100)/100); }
+function histogram(a,b){
+  a=a.filter(isFinite); b=b.filter(isFinite); if(!a.length||!b.length) return '<p class="mini">Brak liczb w tej kolumnie.</p>';
+  const sa=S.posortowane(a); const p50=S.kwantyl(sa,.5), lo0=S.kwantyl(sa,.005), hi0=S.kwantyl(sa,.995);
+  const log=sa[0]>0&&p50>0&&hi0/p50>15; const f=log?Math.log10:(x=>x), fi=log?(x=>Math.pow(10,x)):(x=>x);
+  const lo=f(lo0), hi=f(hi0)===lo?lo+1:f(hi0); const nb=30, bw=(hi-lo)/nb;
+  const bin=arr=>{ const h=new Array(nb).fill(0); for(const v of arr){ if(log&&v<=0) continue; let k=Math.floor((f(v)-lo)/bw); if(k===nb) k=nb-1; if(k<0||k>=nb) continue; h[k]++; } return h.map(x=>x/arr.length); };
+  const ha=bin(a), hb=bin(b); const ymax=Math.max(...ha,...hb)*1.1||1;
+  const X=i=>ML+(W-ML-MR)*i/nb, Y=v=>MT+(H-MT-MB)*(1-v/ymax);
+  let s=osY(ymax,procent);
+  ha.forEach((v,i)=>{ s+=`<rect x="${X(i)+1}" y="${Y(v)}" width="${X(1)-X(0)-2}" height="${Y(0)-Y(v)}" fill="${C_O}" opacity=".45"/>`; });
+  let pth=`M${X(0)},${Y(0)}`; hb.forEach((v,i)=>{ pth+=` L${X(i)},${Y(v)} L${X(i+1)},${Y(v)}`; }); pth+=` L${X(nb)},${Y(0)}`;
+  s+=`<path d="${pth}" fill="none" stroke="${C_S}" stroke-width="2.2"/>`;
+  for(const t of [0,.25,.5,.75,1]){ const x=ML+(W-ML-MR)*t; s+=`<text x="${x}" y="${H-MB+16}" font-size="13" text-anchor="middle" fill="#64748b">${skrot(fi(lo+(hi-lo)*t))}</text>`; }
+  if(log) s+=`<text x="${W-MR}" y="${H-4}" font-size="12" text-anchor="end" fill="#94a3b8">skala logarytmiczna; pominięto po 0,5% wartości skrajnych z każdej strony</text>`;
+  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram kolumny w oryginale i w wyniku">${s}</svg>`;
+}
+function miesiace(A,B){
+  const klucz=v=>{ const p=S.parsujDate(v); if(!p) return null; const d=new Date(p.dzien*864e5); return d.getUTCFullYear()*12+d.getUTCMonth(); };
+  const licz=arr=>{ const m=new Map(); let n=0; for(const v of arr){ const k=klucz(v); if(k==null) continue; m.set(k,(m.get(k)||0)+1); n++; } return {m,n}; };
+  const a=licz(A), b=licz(B); if(!a.n) return '<p class="mini">Brak dat.</p>';
+  const ks=[...a.m.keys(),...b.m.keys()]; const k0=Math.min(...ks), k1=Math.max(...ks); const L=k1-k0+1;
+  const va=[],vb=[]; for(let k=k0;k<=k1;k++){ va.push((a.m.get(k)||0)/a.n); vb.push(b.n?(b.m.get(k)||0)/b.n:0); }
+  const ymax=Math.max(...va,...vb)*1.15||1; const X=i=>ML+(W-ML-MR)*(L===1?.5:i/(L-1)), Y=v=>MT+(H-MT-MB)*(1-v/ymax);
+  let s=osY(ymax,procent);
+  const lin=(v,col,dash)=>`<polyline points="${v.map((x,i)=>`${X(i)},${Y(x)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="2.4"${dash?' stroke-dasharray="5 4"':""}/>`+v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="3" fill="${col}"/>`).join("");
+  s+=lin(va,C_O,false)+lin(vb,C_S,true);
+  const krok=Math.ceil(L/12); for(let i=0;i<L;i+=krok){ const k=k0+i; s+=`<text x="${X(i)}" y="${H-MB+16}" font-size="13" text-anchor="middle" fill="#64748b">${String(k%12+1).padStart(2,"0")}.${String(Math.floor(k/12)).slice(2)}</text>`; }
+  s+=`<text x="${W-MR}" y="${H-4}" font-size="12" text-anchor="end" fill="#94a3b8">udział wierszy w miesiącu</text>`;
+  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Udział wierszy w kolejnych miesiącach">${s}</svg>`;
+}
+function kategorie(A,B,anon){
+  const cz=arr=>{ const m=new Map(); let n=0; for(const v of arr){ if(pusty(v)) continue; m.set(v,(m.get(v)||0)+1); n++; } return {m,n}; };
+  const a=cz(A), b=cz(B); let wiersze;
+  if(anon){ const sa=[...a.m.values()].sort((x,y)=>y-x), sb=[...b.m.values()].sort((x,y)=>y-x); wiersze=sa.slice(0,12).map((v,i)=>[`${i+1}. najczęstsza`,v/a.n,(sb[i]||0)/(b.n||1)]); }
+  else { const top=[...a.m.entries()].sort((x,y)=>y[1]-x[1]).slice(0,12).map(x=>x[0]); wiersze=top.map(k=>[k,(a.m.get(k)||0)/a.n,(b.m.get(k)||0)/(b.n||1)]);
+    const resA=1-wiersze.reduce((s,x)=>s+x[1],0), resB=1-wiersze.reduce((s,x)=>s+x[2],0); if(a.m.size>12||resB>0.001) wiersze.push(["pozostałe",Math.max(0,resA),Math.max(0,resB)]); }
+  const vmax=Math.max(...wiersze.map(x=>Math.max(x[1],x[2])))||1; const rh=22, h=wiersze.length*rh+20, lw=170;
+  let s=""; wiersze.forEach((x,i)=>{ const y=8+i*rh; const w1=(W-lw-60)*x[1]/vmax, w2=(W-lw-60)*x[2]/vmax;
+    s+=`<text x="${lw-8}" y="${y+14}" font-size="13" text-anchor="end" fill="#334155">${esc(String(x[0]).slice(0,26))}</text>
+      <rect x="${lw}" y="${y+2}" width="${w1}" height="8" fill="${C_O}" opacity=".6" rx="2"/><rect x="${lw}" y="${y+11}" width="${w2}" height="8" fill="${C_S}" rx="2"/>
+      <text x="${lw+Math.max(w1,w2)+6}" y="${y+15}" font-size="12" fill="#64748b">${procent(x[1])} / ${procent(x[2])}</text>`; });
+  if(anon) s+=`<text x="${W-MR}" y="${h-2}" font-size="12" text-anchor="end" fill="#94a3b8">nazwy zamienione; porównujemy udziały kategorii od najczęstszej</text>`;
+  return `<svg class="ch" viewBox="0 0 ${W} ${h}" role="img" aria-label="Udziały kategorii w oryginale i w wyniku">${s}</svg>`;
+}
+function rysujRozrzut(){
+  const xn=$("#w-x").value, yn=$("#w-y").value; if(!xn||!yn||xn===yn){ $("#w-rozrzut").innerHTML='<p class="mini" style="padding:40px 0;text-align:center">Wybierz dwie różne kolumny liczbowe.</p>'; return; }
+  const X=kolDane(xn), Y=kolDane(yn);
+  const pary=(ax,ay)=>{ const out=[]; const st=Math.max(1,Math.floor(ax.length/700)); for(let i=0;i<ax.length;i+=st){ const x=S.parsujLiczbe(ax[i]), y=S.parsujLiczbe(ay[i]); if(isFinite(x)&&isFinite(y)) out.push([x,y]); } return out; };
+  const po=pary(X.A,Y.A), ps=pary(X.B,Y.B);
+  const skala=vals=>{ const s=S.posortowane(vals); const lo=S.kwantyl(s,.005), hi=S.kwantyl(s,.995), md=S.kwantyl(s,.5); const log=s[0]>0&&md>0&&hi/md>15;
+    const f=log?Math.log10:(v=>v); const a=f(lo), b=f(hi)===a?a+1:f(hi); return {f,a,b,log,lo,hi}; };
+  const sx=skala(po.map(p=>p[0])), sy=skala(po.map(p=>p[1]));
+  const pw=300,ph=230,m=34;
+  const panel=(pts,col,ox,tyt)=>{ let s=`<rect x="${ox+m}" y="8" width="${pw-m-6}" height="${ph-m-8}" fill="#f8fafc" stroke="#e2e8f0"/><text x="${ox+m+4}" y="22" font-size="13" font-weight="600" fill="${col}">${tyt}</text>`;
+    for(const [x,y] of pts){ if(sx.log&&x<=0||sy.log&&y<=0) continue; const px=ox+m+(pw-m-6)*(sx.f(x)-sx.a)/(sx.b-sx.a), py=8+(ph-m-8)*(1-(sy.f(y)-sy.a)/(sy.b-sy.a)); if(px<ox+m||px>ox+pw-6||py<8||py>ph-m) continue; s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.1" fill="${col}" opacity=".5"/>`; }
+    s+=`<text x="${ox+m}" y="${ph-m+14}" font-size="12" fill="#64748b">${skrot(sx.lo)}</text><text x="${ox+pw-6}" y="${ph-m+14}" font-size="12" text-anchor="end" fill="#64748b">${skrot(sx.hi)}</text>`;
+    s+=`<text x="${ox+m-4}" y="${ph-m}" font-size="12" text-anchor="end" fill="#64748b">${skrot(sy.lo)}</text><text x="${ox+m-4}" y="18" font-size="12" text-anchor="end" fill="#64748b">${skrot(sy.hi)}</text>`;
+    return s; };
+  const s=panel(po,C_O,0,"Oryginał")+panel(ps,C_S,pw+10,"Wynik")+`<text x="${pw+5}" y="${ph-4}" font-size="13" text-anchor="middle" fill="#475569">${esc(xn)} (oś pozioma) · ${esc(yn)} (oś pionowa)${sx.log||sy.log?" · skala logarytmiczna":""}</text>`;
+  $("#w-rozrzut").innerHTML=`<svg class="ch" viewBox="0 0 ${2*pw+10} ${ph}" role="img" aria-label="Wykres punktowy dwóch kolumn">${s}</svg>`;
+}
+function rysujKorelacje(){
+  const k=ST.met.korelacje; if(!k){ $("#korelacje").innerHTML='<p class="mini">Potrzebne są co najmniej dwie kolumny liczbowe.</p>'; $("#kor-opis").textContent=""; return; }
+  const kolor=v=>v>=0?`rgba(18,50,79,${Math.min(1,Math.abs(v)).toFixed(2)})`:`rgba(217,119,6,${Math.min(1,Math.abs(v)).toFixed(2)})`;
+  const tab=(Mx,tyt)=>`<div class="wyk"><div class="gl"><b>${tyt}</b></div><div class="tw" style="border:0"><table class="kor"><tr><th></th>${k.kol.map((_,i)=>`<th>${i+1}</th>`).join("")}</tr>${Mx.map((r,i)=>`<tr><th class="rh" title="${esc(k.kol[i])}">${i+1}. ${esc(k.kol[i])}</th>${r.map(v=>`<td style="background:${kolor(v)};color:${Math.abs(v)>.5?"#fff":"#0f172a"}">${v.toFixed(2).replace(".",",")}</td>`).join("")}</tr>`).join("")}</table></div></div>`;
+  $("#korelacje").innerHTML=tab(k.O,"Oryginał")+tab(k.S,"Wynik");
+  $("#kor-opis").textContent=`Korelacja rang (Spearmana na wynikach normalnych): 1 oznacza pełną zależność rosnącą, 0 brak zależności, a wartości ujemne (pomarańczowe) zależność malejącą. Średnia różnica między oryginałem a wynikiem: ${fmtL(Math.round(k.roznica*1000)/1000)}.`;
+}
+function wykresDcr(p){
+  const all=S.posortowane(p.ref.concat(p.dcr)); const hi=(S.kwantyl(all,.97)||1)*1.2; const nb=30, bw=hi/nb;
+  const bin=arr=>{ const h=new Array(nb).fill(0); for(const v of arr){ let k=Math.floor(v/bw); if(k>=nb) k=nb-1; h[k]++; } return h.map(x=>x/arr.length); };
+  const ha=bin(p.ref), hb=bin(p.dcr); const ymax=Math.max(...ha,...hb)*1.1||1;
+  const X=i=>ML+(W-ML-MR)*i/nb, Y=v=>MT+(H-MT-MB)*(1-v/ymax);
+  let s=osY(ymax,procent);
+  ha.forEach((v,i)=>{ s+=`<rect x="${X(i)+1}" y="${Y(v)}" width="${X(1)-X(0)-2}" height="${Y(0)-Y(v)}" fill="${C_O}" opacity=".45"/>`; });
+  let pth=`M${X(0)},${Y(0)}`; hb.forEach((v,i)=>{ pth+=` L${X(i)},${Y(v)} L${X(i+1)},${Y(v)}`; }); pth+=` L${X(nb)},${Y(0)}`;
+  s+=`<path d="${pth}" fill="none" stroke="${C_S}" stroke-width="2.2"/>`;
+  const xp=ML+(W-ML-MR)*Math.min(1,p.refMed*0.1/hi); s+=`<line x1="${xp}" x2="${xp}" y1="${MT}" y2="${H-MB}" stroke="#c62828" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+  s+=`<text x="${ML}" y="${H-MB+16}" font-size="13" fill="#64748b">0 (kopia)</text><text x="${W-MR}" y="${H-MB+16}" font-size="13" text-anchor="end" fill="#64748b">daleko</text>`;
+  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rozkład odległości do najbliższego prawdziwego wiersza">${s}</svg>`;
+}
+
+/* ---------- przegladarka danych ---------- */
+const WID={co:"s",str:0,na:25};
+document.querySelectorAll(".przel button").forEach(b=>b.addEventListener("click",()=>{ WID.co=b.dataset.co; WID.str=0; rysujDane(); }));
+$("#str-p").onclick=()=>{ if(WID.str>0){ WID.str--; rysujDane(); } };
+$("#str-n").onclick=()=>{ const n=(WID.co==="s"?ST.res.wiersze:ST.w).length; if((WID.str+1)*WID.na<n){ WID.str++; rysujDane(); } };
+function rysujDane(){
+  const R=ST.res; if(!R) return;
+  document.querySelectorAll(".przel button").forEach(b=>b.classList.toggle("on",b.dataset.co===WID.co));
+  const mask=R.opc.tryb==="maskowanie", zgodne=mask&&!R.opc.tasuj&&!R.opc.ileWierszy;
+  const kolO=R.aktywne.map(c=>c.ci);
+  const odO=i=>ST.w[i]?kolO.map(ci=>ST.w[i][ci]):null;
+  const w=WID.co==="s"?R.wiersze:ST.w.map((_,i)=>odO(i));
+  const od=WID.str*WID.na, wycinek=w.slice(od,od+WID.na);
+  const zm=WID.co==="s"&&zgodne?((ri,ci,v)=>{ const o=odO(od+ri); return o&&o[ci]!==v; }):null;
+  $("#t-pod").innerHTML=`<tr><th>#</th>${R.kol.map(k=>`<th>${esc(k)}</th>`).join("")}</tr>`+wycinek.map((r,ri)=>`<tr><td class="mini">${od+ri+1}</td>${r.map((v,ci)=>`<td${zm&&zm(ri,ci,v)?' class="zm"':""} title="${esc(v)}">${esc(v)}</td>`).join("")}</tr>`).join("");
+  $("#str-info").textContent=`wiersze ${fmtI(od+1)}–${fmtI(Math.min(od+WID.na,w.length))} z ${fmtI(w.length)}`;
+  $("#str-p").disabled=WID.str===0; $("#str-n").disabled=od+WID.na>=w.length;
+  $("#pod-opis").textContent=WID.co==="o"?"Oryginał: te same kolumny, które są w wyniku.":zgodne?"Żółte pola zostały zmienione względem tego samego wiersza oryginału.":mask?"Kolejność wierszy zmieniono albo część usunięto, więc wiersz wyniku nie musi odpowiadać wierszowi oryginału w tym samym miejscu.":"W pełnej syntezie wiersze wyniku nie mają odpowiedników w oryginale.";
+}
+/* ---------- raport zmian (na ekranie) ---------- */
+function raportZmian(){
+
+  const R=ST.res, M=ST.met, p=M.priv, d=new Date();
+  const L=[];
+  L.push(`Data: ${d.toLocaleDateString("pl-PL")} ${d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}`);
+  L.push(`Sposób: ${R.opc.tryb==="synteza"?"pełna synteza (nowe wiersze wylosowane z rozkładów oryginału)":"maskowanie (prawdziwe wiersze ze zmienionymi polami)"}`);
+  L.push(`Wiersze: ${ST.w.length} w oryginale, ${R.wiersze.length} w wyniku. Kolumny: ${ST.kol.length} w oryginale, ${R.kol.length} w wyniku.`);
+  const op=[]; if(R.opc.tryb==="maskowanie"){ if(R.opc.tasuj) op.push("wymieszana kolejność wierszy"); if(R.opc.ileWierszy) op.push("usunięte losowo 3% wierszy"); }
+  if(R.opc.skrajne) op.push("przycięte wartości powyżej 99. percentyla"); if(R.opc.rzadkie) op.push(`kategorie rzadsze niż ${R.opc.progRzadkie} wystąpień połączone w „Inne”`);
+  if(op.length) L.push("Dodatkowo: "+op.join(", ")+".");
+  L.push("","KOLUMNY");
+  ST.spec.forEach(c=>{ L.push(`- ${c.nazwa}: ${S.TYPY[c.typ]}, ${coZrobiono(c,R).replace(/<[^>]+>/g,"")}`); });
+  if(R.Z.num.length||R.Z.daty.length){ L.push("","ZALEŻNOŚCI ZACHOWANE W WYNIKU"); document.querySelectorAll("#zal span").forEach(s=>L.push("- "+s.textContent)); }
+  L.push("","METRYKI");
+  if(M.wiern!=null) L.push(`- Wierność statystyczna: ${pct(M.wiern)}`);
+  L.push(`- Wiersze bardzo bliskie oryginałowi: ${pct(p.blisko)} (punkt odniesienia ${pct(p.bazowe)})`);
+  L.push(`- Dokładne kopie wierszy: ${pct(p.kopie)} (punkt odniesienia ${pct(p.bazoweKopie)})`);
+  L.push(`- Mediana odległości od najbliższego prawdziwego wiersza: ${fmtL(Math.round(p.medDcr*100)/100)} (oryginał do oryginału: ${fmtL(Math.round(p.refMed*100)/100)})`);
+  M.kolumny.filter(k=>k.sim!=null).forEach(k=>L.push(`- ${k.nazwa}: zgodność rozkładu ${pct(k.sim)}; ${k.info}`));
+  if(M.korelacje) L.push(`- Średnia różnica korelacji: ${fmtL(Math.round(M.korelacje.roznica*1000)/1000)}`);
+  L.push("","OCENA RYZYKA: "+["niskie","średnie","wysokie"][M.poziom]); M.ryzyka.forEach(r=>L.push("- "+r.t));
+  L.push("","Dane syntetyczne i zamaskowane znacznie zmniejszają ryzyko, ale go nie usuwają. Traktuj plik jak poufny.");
+  return L.join("\n");
+}
+})();
+</script>
+</body>
+</html>

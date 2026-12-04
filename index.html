@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pracownia Raporty24 – aplikacje pokazowe: raporty i dane firmy</title>
-<meta name="description" content="Zobacz na przykładach, jak porządkujemy dane i automatyzujemy raporty: mapa kontrahentów i należności oraz potencjał rynku w powiatach według GUS.">
+<meta name="description" content="Zobacz na przykładach, jak porządkujemy dane i automatyzujemy raporty: mapa kontrahentów i należności oraz bezpieczny plik z danymi syntetycznymi dla wykonawcy.">
 <link rel="icon" href="logo.webp">
 <style>
 :root{--navy:#12324f;--navy2:#0b2240;--green:#14923b;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9}
@@ -63,6 +63,7 @@ footer p{margin:4px 0}
     <a href="https://raporty24.pl/" title="Raporty24"><img src="logo.webp" alt="Raporty24" width="160" height="36"></a>
     <nav>
       <a href="https://raporty24.pl/">raporty24.pl</a>
+      <a href="https://raporty24.pl/blog/">Blog</a>
       <a href="https://raporty24.pl/darmowe-szablony/">Darmowe szablony</a>
       <a class="cta" href="https://raporty24.pl/kontakt/#formularz">Napisz do nas</a>
     </nav>
@@ -87,6 +88,15 @@ footer p{margin:4px 0}
         <p>Kontrahenci na mapie Polski, z należnościami i prognozą następnego zamówienia. Widok „Potencjał rynku” pokazuje, w których powiatach szukać nowych klientów.</p>
         <ul><li>należności po terminie z podziałem na liczbę dni zaległości,</li><li>listę „Do kontaktu dziś” z gotowymi przypomnieniami o płatności i ofertami,</li><li>liczbę firm według branż w powiatach (GUS, 2020 i 2025) i ocenę potencjału 0–100.</li></ul>
         <div class="foot"><a class="btn" href="mapa-kontrahentow/">Otwórz mapę</a><div style="font-size:12px;color:var(--mut);margin-top:8px">Kontrahenci są fikcyjni, dane GUS prawdziwe.</div></div>
+      </div>
+    </article>
+    <article class="tile ready">
+      <a class="img" href="dane-syntetyczne/"><img src="dane-syntetyczne/podglad.svg" alt="Podgląd aplikacji: tabela oryginalna, strzałka i tabela z danymi syntetycznymi" loading="lazy"></a>
+      <div class="body">
+        <h3>Dane syntetyczne: bezpieczny plik dla wykonawcy</h3>
+        <p>Plik, na którym wykonawca zbuduje raport, makro albo model Power BI, bez prawdziwych danych firmy. Wybierasz maskowanie albo pełną syntezę i sprawdzasz, ile zostało z oryginału.</p>
+        <ul><li>zgodność rozkładów i zależności z oryginałem,</li><li>odległość nowych wierszy od najbliższych prawdziwych,</li><li>listę pułapek: od wartości skrajnych po ukrytą zawartość Excela.</li></ul>
+        <div class="foot"><a class="btn" href="dane-syntetyczne/">Otwórz aplikację</a><div style="font-size:12px;color:var(--mut);margin-top:8px">Dane nie opuszczają przeglądarki. Wynik tylko na ekranie.</div></div>
       </div>
     </article>
     <article class="tile soon-t">
@@ -121,8 +131,13 @@ footer p{margin:4px 0}
   <h2 class="sec" style="margin-top:40px">Więcej od Raporty24</h2>
   <div class="links" style="margin-top:0">
     <a href="https://raporty24.pl/"><b>raporty24.pl</b><span>Czym się zajmujemy i kto za tym stoi.</span></a>
+    <a href="https://raporty24.pl/aplikacje-pokazowe/"><b>Wszystkie aplikacje pokazowe</b><span>Opis aplikacji i zapowiedzi kolejnych.</span></a>
+    <a href="https://raporty24.pl/blog/dane-syntetyczne-bezpieczne-dane-dla-wykonawcy/"><b>Dane syntetyczne w praktyce</b><span>Jak przekazać plik wykonawcy i na co uważać.</span></a>
+    <a href="https://raporty24.pl/blog/mapa-kontrahentow-i-naleznosci/"><b>Mapa kontrahentów krok po kroku</b><span>Należności, prognoza zamówień i dane GUS.</span></a>
+    <a href="https://raporty24.pl/uslugi/raporty-power-bi/"><b>Raporty Power BI</b><span>Raporty, które odświeżają się same.</span></a>
     <a href="https://raporty24.pl/kontakt/#formularz"><b>Formularz kontaktowy</b><span>Opisz, które raporty lub dane chcesz uporządkować.</span></a>
     <a href="https://raporty24.pl/darmowe-szablony/"><b>Darmowe szablony Excel</b><span>Arkusze do pobrania i użycia w swojej firmie.</span></a>
+    <a href="https://raporty24.pl/blog/"><b>Blog Raporty24</b><span>Artykuły o raportach, danych i automatyzacji.</span></a>
   </div>
 
   <section class="contact">
@@ -137,7 +152,7 @@ footer p{margin:4px 0}
 <footer>
   <div class="wrap">
     <p>© 2026 Raporty24 · <a href="https://raporty24.pl/">raporty24.pl</a></p>
-    <p>Kontrahenci, faktury i wpłaty w aplikacjach pokazowych są fikcyjne. Liczby firm w powiatach pochodzą z Banku Danych Lokalnych GUS i są prawdziwe.</p>
+    <p>Kontrahenci, faktury i wpłaty w aplikacjach pokazowych są fikcyjne. Dane wczytane do aplikacji „Dane syntetyczne” nie opuszczają przeglądarki. Liczby firm w powiatach pochodzą z Banku Danych Lokalnych GUS i są prawdziwe.</p>
     <p>Granice administracyjne: Państwowy Rejestr Granic (GUGiK), w opracowaniu projektu <a href="https://github.com/ppatrzyk/polska-geojson">polska-geojson</a> (licencja MIT).</p>
   </div>
 </footer>
