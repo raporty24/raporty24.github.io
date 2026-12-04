@@ -25,7 +25,7 @@ Raporty24: https://raporty24.pl
 
 Chcesz podobne rozwiązanie na danych swojej firmy? Napisz: https://raporty24.pl/kontakt/#formularz
 
-Wszystkie aplikacje pokazowe: https://raporty24.pl/aplikacje-pokazowe/
+Wszystkie aplikacje pokazowe: https://raporty24.github.io/
 
 Blog: https://raporty24.pl/blog/
 
