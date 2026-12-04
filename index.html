@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pracownia Raporty24 – aplikacje pokazowe: raporty i dane firmy</title>
+<meta name="description" content="Zobacz na przykładach, jak porządkujemy dane i automatyzujemy raporty: mapa kontrahentów i należności oraz potencjał rynku w powiatach według GUS.">
+<link rel="icon" href="logo.webp">
+<style>
+:root{--navy:#12324f;--navy2:#0b2240;--green:#14923b;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:15px}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+header img{height:36px;display:block}
+header nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+header nav a{text-decoration:none;color:var(--navy);font-weight:600;font-size:14px;padding:8px 12px;border-radius:8px}
+header nav a:hover{background:#eef3f8}
+header nav a.cta{background:var(--green);color:#fff}
+header nav a.cta:hover{background:#0f7a31}
+.hero{background:linear-gradient(120deg,var(--navy2),var(--navy) 55%,#174a74);color:#fff;padding:56px 0 64px}
+.hero .lab{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9fe0b4;margin-bottom:10px}
+.hero h1{margin:0 0 12px;font-size:clamp(28px,4vw,42px);line-height:1.15;max-width:780px}
+.hero p{margin:0;max-width:680px;color:#d6e4f2;font-size:17px}
+main{padding:36px 0 10px}
+h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.tile.ready:hover{transform:translateY(-3px);box-shadow:0 12px 30px #12324f1f}
+.tile .img{aspect-ratio:16/10;background:#eef3f8;display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.tile .img img{width:100%;height:100%;object-fit:contain;display:block}
+.tile .img svg{width:46%;height:auto;color:#9fb2c6}
+.tile .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tile h3{margin:0;font-size:19px;color:var(--navy)}
+.tile p{margin:0;color:#334155}
+.tile ul{margin:2px 0 0;padding-left:18px;color:#334155;font-size:14px}
+.tile ul li{margin:2px 0}
+.tile .foot{margin-top:auto;padding-top:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:9px}
+.btn:hover{background:#0f7a31}
+.soon{display:inline-block;background:#fff4d6;color:#7a5600;border:1px solid #f1d58a;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700}
+.tile.soon-t .img{background:repeating-linear-gradient(135deg,#f1f5f9 0 12px,#e9eef4 12px 24px)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:36px 0 0}
+.links a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none}
+.links a:hover{border-color:var(--navy)}
+.links b{display:block;color:var(--navy);margin-bottom:2px}
+.links span{color:var(--mut);font-size:14px}
+.contact{margin:36px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.contact div{flex:1;min-width:260px}
+.contact h2{margin:0 0 4px;color:var(--navy);font-size:20px}
+.contact p{margin:0;color:#334155}
+footer{border-top:1px solid var(--line);background:#fff;color:var(--mut);font-size:13px;padding:18px 0 26px}
+footer p{margin:4px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="https://raporty24.pl/" title="Raporty24"><img src="logo.webp" alt="Raporty24" width="160" height="36"></a>
+    <nav>
+      <a href="https://raporty24.pl/">raporty24.pl</a>
+      <a href="https://raporty24.pl/darmowe-szablony/">Darmowe szablony</a>
+      <a class="cta" href="https://raporty24.pl/kontakt/#formularz">Napisz do nas</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="lab">Pracownia Raporty24</span>
+    <h1>Automatyzacja raportów w działaniu</h1>
+    <p>To aplikacje pokazowe Raporty24. Każda pokazuje jedno zadanie, które rozwiązujemy w firmach produkcyjnych, hurtowniach i firmach transportowych: od porządkowania danych po gotowy raport. Otwierasz je w przeglądarce, bez instalacji i logowania.</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <h2 class="sec">Aplikacje pokazowe</h2>
+  <div class="grid">
+    <article class="tile ready">
+      <a class="img" href="mapa-kontrahentow/"><img src="mapa-kontrahentow/podglad.svg" alt="Podgląd mapy kontrahentów: punkty na mapie Polski w kolorach według zaległości" loading="lazy"></a>
+      <div class="body">
+        <h3>Mapa kontrahentów i należności</h3>
+        <p>Kontrahenci na mapie Polski, z należnościami i prognozą następnego zamówienia. Widok „Potencjał rynku” pokazuje, w których powiatach szukać nowych klientów.</p>
+        <ul><li>należności po terminie z podziałem na liczbę dni zaległości,</li><li>listę „Do kontaktu dziś” z gotowymi przypomnieniami o płatności i ofertami,</li><li>liczbę firm według branż w powiatach (GUS, 2020 i 2025) i ocenę potencjału 0–100.</li></ul>
+        <div class="foot"><a class="btn" href="mapa-kontrahentow/">Otwórz mapę</a><div style="font-size:12px;color:var(--mut);margin-top:8px">Kontrahenci są fikcyjni, dane GUS prawdziwe.</div></div>
+      </div>
+    </article>
+    <article class="tile soon-t">
+      <div class="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+      <div class="body">
+        <h3>Wyzwanie: Excel czy jeden przycisk</h3>
+        <p>Dostajesz plik z bałaganem w danych i szacujesz, ile czasu zajęłoby Ci jego uporządkowanie. Potem automat porządkuje go na Twoich oczach i tworzy raport.</p>
+        <ul><li>usuwanie zdublowanych kontrahentów,</li><li>wyłapywanie błędnych NIP-ów i ujednolicanie dat,</li><li>swój szacunek obok czasu pracy automatu.</li></ul>
+        <div class="foot"><span class="soon">Wkrótce</span></div>
+      </div>
+    </article>
+    <article class="tile soon-t">
+      <div class="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></div>
+      <div class="body">
+        <h3>Laboratorium wydajności</h3>
+        <p>Te same zadania wykonane w Excelu i w Pythonie, mierzone na coraz większej liczbie wierszy. Pliki z pomiarami pobierzesz i sprawdzisz u siebie.</p>
+        <ul><li>czasy wykonania przy rosnącej liczbie wierszy,</li><li>to samo zadanie na tych samych danych w obu narzędziach,</li><li>pliki do samodzielnego powtórzenia pomiarów.</li></ul>
+        <div class="foot"><span class="soon">Wkrótce</span></div>
+      </div>
+    </article>
+    <article class="tile soon-t">
+      <div class="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a4 4 0 0 0 0-8h-2a4 4 0 0 1 0-8h6"/></svg></div>
+      <div class="body">
+        <h3>Optymalizacja trasy</h3>
+        <p>Algorytm zmienia kolejność punktów dostaw i krok po kroku skraca trasę. Na koniec widzisz, ile kilometrów udało się zaoszczędzić.</p>
+        <ul><li>trasę przed optymalizacją i po niej na mapie,</li><li>kolejne poprawki trasy w miarę pracy algorytmu,</li><li>liczbę zaoszczędzonych kilometrów.</li></ul>
+        <div class="foot"><span class="soon">Wkrótce</span></div>
+      </div>
+    </article>
+  </div>
+
+  <h2 class="sec" style="margin-top:40px">Więcej od Raporty24</h2>
+  <div class="links" style="margin-top:0">
+    <a href="https://raporty24.pl/"><b>raporty24.pl</b><span>Czym się zajmujemy i kto za tym stoi.</span></a>
+    <a href="https://raporty24.pl/kontakt/#formularz"><b>Formularz kontaktowy</b><span>Opisz, które raporty lub dane chcesz uporządkować.</span></a>
+    <a href="https://raporty24.pl/darmowe-szablony/"><b>Darmowe szablony Excel</b><span>Arkusze do pobrania i użycia w swojej firmie.</span></a>
+  </div>
+
+  <section class="contact">
+    <div>
+      <h2>Chcesz to samo na danych swojej firmy?</h2>
+      <p>Napisz, przy których raportach tracisz najwięcej czasu, a sprawdzimy, co da się zautomatyzować.</p>
+    </div>
+    <a class="btn" href="https://raporty24.pl/kontakt/#formularz">Napisz do nas</a>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Raporty24 · <a href="https://raporty24.pl/">raporty24.pl</a></p>
+    <p>Kontrahenci, faktury i wpłaty w aplikacjach pokazowych są fikcyjne. Liczby firm w powiatach pochodzą z Banku Danych Lokalnych GUS i są prawdziwe.</p>
+    <p>Granice administracyjne: Państwowy Rejestr Granic (GUGiK), w opracowaniu projektu <a href="https://github.com/ppatrzyk/polska-geojson">polska-geojson</a> (licencja MIT).</p>
+  </div>
+</footer>
+</body>
+</html>

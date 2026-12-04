@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa kontrahentów i należności – demo | Raporty24</title>
+<meta name="description" content="Demo Raporty24: kontrahenci i należności na mapie Polski oraz potencjał rynku w powiatach według GUS. Kontrahenci są fikcyjni, dane GUS prawdziwe.">
+<link rel="icon" href="logo.webp">
+<style>
+:root{
+  --navy:#12324f; --navy2:#0b2240; --green:#14923b; --green-l:#e7f5ec;
+  --yel:#e0a100; --red:#d93025; --dred:#8b0f0f;
+  --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --bg:#f1f5f9; --card:#fff;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.4}
+button,select,input{font:inherit}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header img{height:34px;display:block}
+header h1{font-size:18px;margin:0;color:var(--navy);font-weight:700}
+.badge{background:#fff4d6;color:#7a5600;border:1px solid #f1d58a;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+header .sp{flex:1}
+header .back{color:var(--navy);text-decoration:none;font-weight:600;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+header .back:hover{border-color:var(--navy)}
+header .back .kr{display:none}
+@media (max-width:700px){header .back .dl{display:none}header .back .kr{display:inline}}
+.btn{border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-g{background:var(--green);color:#fff}.btn-g:hover{background:#0f7a31}
+.btn-n{background:var(--navy);color:#fff}.btn-n:hover{background:var(--navy2)}
+.btn-o{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn-o:hover{border-color:var(--navy)}
+
+/* przeplyw */
+.flow{display:flex;align-items:center;gap:8px;padding:12px 20px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.flow .st{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.08);opacity:.55;transition:all .35s}
+.flow .st b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18);font-size:12px}
+.flow .st.on{opacity:1;background:rgba(255,255,255,.16);box-shadow:0 0 0 2px #fff4 inset}
+.flow .st.ok{opacity:1}.flow .st.ok b{background:var(--green)}
+.flow .ar{opacity:.5}
+.flow .msg{flex:1;min-width:220px;font-size:13px;color:#cfe0f0;text-align:right}
+.flow .btn-g{box-shadow:0 0 0 0 #14923b88;animation:pulseBtn 2s infinite}
+.flow .btn-g.stop{animation:none}
+@keyframes pulseBtn{0%{box-shadow:0 0 0 0 #2fd06a99}70%{box-shadow:0 0 0 12px #2fd06a00}100%{box-shadow:0 0 0 0 #2fd06a00}}
+
+main{display:grid;grid-template-columns:240px minmax(0,1fr) 330px;gap:14px;padding:14px 20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.panel h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.panel+.panel{margin-top:12px}
+.seg{display:grid;gap:6px}
+.seg button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;cursor:pointer}
+.seg button small{display:block;color:var(--mut);font-size:12px}
+.seg button.on{border-color:var(--navy);background:#eef3f8;box-shadow:inset 3px 0 0 var(--navy)}
+label.f{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+select,input[type=search]{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px}
+.date{display:flex;align-items:center;gap:8px}
+.date input{flex:1;accent-color:var(--green)}
+.date .play{width:34px;height:34px;padding:0;justify-content:center}
+.dlab{font-weight:700;color:var(--navy);font-size:15px;margin-top:4px}
+
+.mapwrap{position:sticky;top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:420px;box-shadow:0 4px 18px #12324f14}
+.mapwrap:fullscreen{border-radius:0;display:grid;place-items:center}
+.mapwrap:fullscreen #map{width:100vw;height:100vh;max-height:none;aspect-ratio:auto}
+#map{display:block;width:100%;height:auto;max-height:calc(100vh - 24px);aspect-ratio:395/385;cursor:grab;touch-action:none;user-select:none}
+#map.drag{cursor:grabbing}
+.woj{fill:none;stroke:#6f86a0;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}
+.pow{fill:#edf2f7;stroke:#cdd8e3;stroke-width:.6;vector-effect:non-scaling-stroke;transition:fill .4s}
+.pow:hover{stroke:var(--navy);stroke-width:1.4}
+.pow.spot{stroke:#e8590c;stroke-width:1.6;stroke-dasharray:3 2}
+.woj.wf{pointer-events:visiblePainted;cursor:pointer;stroke:#fff;stroke-width:1.4;transition:fill .5s,opacity .4s}
+.woj.wf:hover{stroke:var(--navy);stroke-width:2.2}
+.woj.spot{stroke:#e8590c;stroke-width:2.4;stroke-dasharray:4 3}
+#map.lvlwoj .pow{pointer-events:none;fill:#fff}
+.pow.dim,.woj.dim{opacity:.55}
+.pow.selA,.woj.selA{stroke:#e8590c!important;stroke-width:3!important;stroke-dasharray:none!important}
+.bub{fill:#12324f;fill-opacity:.25;stroke:#12324f;stroke-opacity:.65;stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none;transition:r .5s}
+.bub.off{fill-opacity:.05;stroke-opacity:.15}
+.tog{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tog button{flex:1;border:0;background:#fff;padding:6px 4px;cursor:pointer;font-size:13px;color:var(--navy)}
+.tog button+button{border-left:1px solid var(--line)}
+.tog button.on{background:var(--navy);color:#fff}
+input[type=range].full{width:100%;accent-color:var(--green)}
+.rank{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.rank:hover{background:#f8fafc}
+.rank b.m{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#eef3f8;color:var(--navy);font-size:11px}
+.rank:nth-child(-n+3) b.m{background:#f4c542;color:#5a4300}
+.rank small{display:block;color:var(--mut);font-size:11px}
+.rank .sc{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.rank .sb{grid-column:2/4;height:4px;background:#eef2f6;border-radius:2px;overflow:hidden;margin-top:-2px}
+.rank .sb div{height:100%;background:var(--green)}
+.stars{color:#f4b400;font-size:18px;letter-spacing:2px}
+.why{margin:6px 0 10px;padding-left:18px;font-size:13px}
+.why li{margin:2px 0}
+.idx .row{grid-template-columns:120px 1fr 44px}
+.idx .tr{position:relative}
+.idx .tr:after{content:"";position:absolute;left:40%;top:-2px;bottom:-2px;border-left:1.5px dashed #64748b}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}
+.acts button{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 4px;cursor:pointer;font-size:11.5px;color:var(--navy);font-weight:600;line-height:1.15}
+.acts button:hover:not(:disabled){border-color:var(--navy);background:#eef3f8}
+.acts button:disabled{opacity:.4;cursor:default}
+.acts button.pay{color:var(--red)}
+.box{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
+.box .h{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--navy)}
+.box.warn{border-color:#f1c27d;background:#fff8ec}.box.warn .h{color:#8a5a00}
+.box .s{color:var(--mut);font-size:12px}
+.contact{font-size:12.5px;color:var(--mut);margin:6px 0}
+.contact div{display:flex;gap:6px;align-items:center}
+.hist{margin:4px 0 0;padding:0;list-style:none;font-size:12px}
+.hist li{padding:4px 0;border-top:1px dashed var(--line);color:var(--mut)}
+.hist li b{color:var(--ink);font-weight:600}
+.todo{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.todo:hover{background:#f8fafc}
+.h4{font-size:12px;font-weight:700;color:var(--navy);margin:8px 0 2px}
+.todo .ic{display:grid;place-items:center;width:26px;height:26px;border-radius:50%}
+.todo .ic.pay{background:#fde8e6;color:var(--red)}.todo .ic.ord{background:#fff3d6;color:#8a5a00}
+.todo small{display:block;color:var(--mut);font-size:11.5px}
+.todo button{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;display:grid;place-items:center;cursor:pointer;color:var(--navy)}
+.todo button:hover{border-color:var(--navy)}
+.modal{position:fixed;inset:0;background:#0f172a80;display:grid;place-items:center;z-index:20;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:14px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 60px #0004}
+.mbox h3{margin:0 0 10px;color:var(--navy);font-size:17px;display:flex;gap:8px;align-items:center}
+.mbox .fld{display:grid;grid-template-columns:60px 1fr;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.mbox .fld span{color:var(--mut)}
+.mbox input[type=text]{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px}
+.mbox textarea{width:100%;min-height:240px;padding:10px;border:1px solid var(--line);border-radius:8px;font:13px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;resize:vertical}
+.mbox .note{background:#fff4d6;border:1px solid #f1d58a;color:#7a5600;border-radius:8px;padding:7px 10px;font-size:12px;margin:10px 0}
+.mbox .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.mbox ol{margin:6px 0 10px;padding-left:20px}.mbox ol li{margin:4px 0}
+.mbox .tel{font-size:22px;font-weight:700;color:var(--navy);letter-spacing:.03em;margin:4px 0 10px}
+.src{font-size:11px;color:var(--mut);margin-top:8px}
+.city{fill:#4a5d73;pointer-events:none;font-weight:700;paint-order:stroke;stroke:#fff;stroke-linejoin:round}
+.pin{cursor:pointer;stroke:#fff;vector-effect:non-scaling-stroke;stroke-width:1.2}
+.pin:hover{stroke:var(--ink);stroke-width:2}
+.pin.sel{stroke:var(--ink);stroke-width:2.5}
+.clu{cursor:pointer}
+.clu circle{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.clu text{fill:#fff;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pulse{fill:none;stroke:var(--dred);vector-effect:non-scaling-stroke;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pul 1.6s ease-out infinite;pointer-events:none}
+@keyframes pul{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+.drop{animation:drop .55s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes drop{0%{transform:translateY(-30px);opacity:0}100%{transform:none;opacity:1}}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:4px}
+.zoom button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;color:var(--navy)}
+.legend{position:absolute;left:10px;bottom:10px;background:#ffffffee;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;max-width:260px}
+.legend .r{display:flex;align-items:center;gap:6px;margin:2px 0}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.legend .grad{height:10px;border-radius:3px;margin:4px 0 2px;background:linear-gradient(90deg,#f1f7f3,#9fd5b0,#14923b,#0b5a25)}
+.legend .gl{display:flex;justify-content:space-between;color:var(--mut)}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#ffffffb8;backdrop-filter:blur(1px);text-align:center;padding:20px;transition:opacity .5s}
+.overlay.hide{opacity:0;pointer-events:none}
+.overlay h2{margin:0 0 6px;color:var(--navy);font-size:20px}
+.overlay p{margin:0 0 14px;color:var(--mut);max-width:380px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;z-index:9;display:none;max-width:240px}
+
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.kpi .l{font-size:11px;color:var(--mut)}
+.kpi .v{font-size:18px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi.red .v{color:var(--red)}
+.bars .row{display:grid;grid-template-columns:90px 1fr 82px;gap:8px;align-items:center;margin:5px 0;font-size:12px}
+.bars .tr{height:12px;background:#f1f5f9;border-radius:3px;overflow:hidden}
+.bars .tr div{height:100%;border-radius:3px;transition:width .5s}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.list li:hover{background:#f8fafc}
+.list li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.card h4{margin:0 0 2px;font-size:16px;color:var(--navy)}
+.card .meta{color:var(--mut);font-size:12px;margin-bottom:8px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0;font-size:13px}
+.card dt{color:var(--mut)}.card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;color:#fff}
+.empty{color:var(--mut);font-size:13px}
+.x{float:right;border:0;background:none;font-size:18px;cursor:pointer;color:var(--mut);line-height:1}
+
+.cta{margin:0 20px 20px;background:linear-gradient(120deg,var(--navy),#174a74);color:#fff;border-radius:12px;padding:18px 22px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.cta div{flex:1;min-width:260px}
+.cta h2{margin:0 0 4px;font-size:18px}
+.cta p{margin:0;color:#d6e4f2}
+footer{padding:0 20px 20px;color:var(--mut);font-size:12px}
+
+@media (max-width:1100px){main{grid-template-columns:1fr 1fr}.mapwrap{grid-column:1/-1;order:-1}}
+@media (max-width:700px){main{grid-template-columns:1fr;padding:10px}.legend{font-size:11px;padding:5px 7px;left:6px;bottom:6px}.legend .r:last-child{display:none}.flow .msg{text-align:left}.flow .ar{display:none}header h1{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../" title="Pracownia Raporty24"><span class="dl">← Wszystkie aplikacje pokazowe</span><span class="kr">← Pracownia</span></a>
+  <a href="https://raporty24.pl/" title="Raporty24"><img src="logo.webp" alt="Raporty24" width="168" height="38"></a>
+  <h1>Mapa kontrahentów i należności</h1>
+  <span class="badge">Demo · fikcyjni kontrahenci</span>
+  <span class="sp"></span>
+  <a class="btn btn-o" href="https://raporty24.pl/kontakt/#formularz">Chcę taką mapę u siebie</a>
+</header>
+
+<section class="flow" aria-label="Przepływ danych">
+  <button class="btn btn-g" id="run">▶ Wczytaj dane</button>
+  <div class="st" data-s="0"><b>1</b>Pliki źródłowe</div><span class="ar">→</span>
+  <div class="st" data-s="1"><b>2</b>Porządkowanie</div><span class="ar">→</span>
+  <div class="st" data-s="2"><b>3</b>Łączenie</div><span class="ar">→</span>
+  <div class="st" data-s="3"><b>4</b>Kontrola</div><span class="ar">→</span>
+  <div class="st" data-s="4"><b>5</b>Mapa i raport</div>
+  <div class="msg" id="flowMsg">Na start: pliki sprzedaży z oddziałów, eksport z ERP i wyciąg bankowy.</div>
+</section>
+
+<main>
+  <aside>
+    <div class="panel">
+      <h3>Widok</h3>
+      <div class="seg" id="layers">
+        <button data-l="k" class="on">Kontrahenci<small>gdzie są i ile kupują</small></button>
+        <button data-l="n">Należności<small>kto zalega i od ilu dni</small></button>
+        <button data-l="p">Potencjał rynku<small>gdzie szukać nowych klientów</small></button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Filtry</h3>
+      <label class="f" for="fB">Branża</label>
+      <select id="fB"><option value="-1">Wszystkie branże</option></select>
+      <label class="f" for="fH">Handlowiec</label>
+      <select id="fH"><option value="-1">Wszyscy handlowcy</option></select>
+      <label class="f" for="fS">Szukaj kontrahenta</label>
+      <input type="search" id="fS" placeholder="nazwa, miasto lub NIP" list="sugg">
+      <datalist id="sugg"></datalist>
+      <label class="chk"><input type="checkbox" id="fU"> Tylko uśpieni (bez zamówień od 90 dni)</label>
+    </div>
+    <div class="panel" id="potPanel" hidden>
+      <h3>Potencjał rynku · dane GUS</h3>
+      <div class="tog" id="pLvl"><button data-v="pow" class="on">Powiaty</button><button data-v="woj">Województwa</button></div>
+      <label class="f" for="pK">Branża nowych klientów</label>
+      <select id="pK"></select>
+      <label class="f" for="pM">Kolor na mapie</label>
+      <select id="pM">
+        <option value="score">Ocena potencjału (0–100)</option>
+        <option value="cnt">Liczba firm</option>
+        <option value="na10">Firmy na 10 tys. mieszkańców</option>
+        <option value="wz">Zmiana liczby firm 2020→2025</option>
+      </select>
+      <label class="f" for="pT">Wyróżnij najlepsze: <b id="pTl">100%</b> obszarów</label>
+      <input type="range" class="full" id="pT" min="5" max="100" step="5" value="100">
+      <label class="f">Rok danych</label>
+      <div class="tog" id="pRok"><button data-v="0">2020</button><button data-v="1" class="on">2025</button><button data-v="anim">▶ Zmiana</button></div>
+      <label class="chk"><input type="checkbox" id="pBub" checked> Koła: liczba firm</label>
+      <label class="chk"><input type="checkbox" id="pSpot" checked> Białe plamy (bez Twoich kontrahentów)</label>
+      <label class="chk"><input type="checkbox" id="pPins" checked> Twoi kontrahenci na mapie</label>
+    </div>
+    <div class="panel" id="datePanel">
+      <h3>Stan na dzień</h3>
+      <div class="date">
+        <button class="btn btn-n play" id="play" title="Odtwórz rok">▶</button>
+        <input type="range" id="day" min="31" max="333" value="333" step="1" aria-label="Data">
+      </div>
+      <div class="dlab" id="dayLab"></div>
+      <div class="empty" style="margin-top:4px">Przesuń suwak lub kliknij ▶, aby zobaczyć, jak zmieniały się zaległości w ciągu roku.</div>
+    </div>
+  </aside>
+
+  <div class="mapwrap">
+    <svg id="map" viewBox="0 0 395 385" role="img" aria-label="Mapa Polski z kontrahentami">
+      <defs></defs>
+      <g id="gPow"></g><g id="gWoj"></g><g id="gBub"></g><g id="gCity"></g><g id="gPins"></g>
+    </svg>
+    <div class="zoom">
+      <button id="zin" title="Przybliż">+</button>
+      <button id="zout" title="Oddal">−</button>
+      <button id="zres" title="Cała Polska" style="font-size:13px">⤢</button>
+      <button id="zfull" title="Pełny ekran" style="font-size:15px">⛶</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="overlay" id="ov">
+      <div>
+        <h2>Z kilku plików jedna mapa</h2>
+        <p>Zobacz, jak sprzedaż i płatności z kilku plików łączą się w mapę z filtrami i wyszukiwarką. Kontrahenci w demo są fikcyjni.</p>
+        <button class="btn btn-g" id="run2">▶ Wczytaj dane</button>
+      </div>
+    </div>
+  </div>
+
+  <aside>
+    <div class="panel">
+      <h3 id="kpiTitle">Podsumowanie</h3>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="panel card" id="card" hidden></div>
+    <div class="panel" id="side2"></div>
+  </aside>
+</main>
+
+<section class="cta">
+  <div>
+    <h2>Taka mapa na danych Twojej firmy</h2>
+    <p>Łączymy dane z Excela, programu księgowego lub ERP i z wyciągów bankowych. Mapa, raport należności i lista do kontaktu mogą odświeżać się automatycznie, np. co tydzień.</p>
+  </div>
+  <a class="btn btn-g" href="https://raporty24.pl/kontakt/#formularz">Porozmawiajmy o Twoich danych</a>
+</section>
+<footer>
+  Kontrahenci, faktury, NIP-y, handlowcy i prognozy na tej stronie są fikcyjne. Służą tylko do pokazania, jak działa narzędzie.
+  Prawdziwe są liczby firm i mieszkańców w widoku „Potencjał rynku”: GUS, Bank Danych Lokalnych (rejestr REGON według PKD 2007, lata 2020 i 2025).
+  Granice administracyjne: Państwowy Rejestr Granic (GUGiK), uproszczone w projekcie <a href="https://github.com/ppatrzyk/polska-geojson">polska-geojson</a> (licencja MIT).
+  © Raporty24
+</footer>
+<div class="tip" id="tip"></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="mbox"><button class="x" id="mx" title="Zamknij">×</button><div id="mb"></div></div></div>
+
+<script src="dane.js"></script>
+<script>
+(function(){
+"use strict";
+const D = window.DANE;
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const svg = $("map");
+const PLN = new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN",maximumFractionDigits:0});
+const PLNk = v => v>=1e6 ? (v/1e6).toLocaleString("pl-PL",{maximumFractionDigits:2})+" mln zł" : v>=1e4 ? Math.round(v/1e3).toLocaleString("pl-PL")+" tys. zł" : PLN.format(v);
+const INT = v => v.toLocaleString("pl-PL");
+const MIES = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+const dzien = d => { const t=new Date(2026,0,1+d); return t.getDate()+" "+MIES[t.getMonth()]+" "+t.getFullYear(); };
+const el = (tag,attrs,parent) => { const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; };
+
+const COL = {ok:"#14923b", y:"#e0a100", r:"#d93025", dr:"#8b0f0f", none:"#94a3b8", navy:"#12324f"};
+const STATUS = [
+  {k:"ok", n:"Bez zaległości", c:COL.ok},
+  {k:"y",  n:"1–30 dni po terminie", c:COL.y},
+  {k:"r",  n:"31–90 dni po terminie", c:COL.r},
+  {k:"dr", n:"Ponad 90 dni po terminie", c:COL.dr},
+];
+
+const S = { layer:"k", b:-1, h:-1, q:"", usp:false, day:333, sel:null, loaded:false,
+            view:{x:0,y:0,w:395,h:385} };
+
+/* ---------- mapa: powiaty, wojewodztwa, miasta ---------- */
+const gPow=$("gPow"), gWoj=$("gWoj"), gCity=$("gCity"), gPins=$("gPins");
+const powEls = D.pow.map((p,i)=>{
+  const e = el("path",{d:p.d,class:"pow"},gPow);
+  e.addEventListener("mousemove",ev=>tipPow(ev,i));
+  e.addEventListener("mouseleave",hideTip);
+  e.addEventListener("click",()=>{ if(drag&&drag.moved) return; if(S.layer==="p"&&P.lvl==="pow") openArea(i); });
+  return e;
+});
+const wojEls = D.woj.map((w,i)=>{
+  const e=el("path",{d:w.d,class:"woj"},gWoj);
+  e.addEventListener("mousemove",ev=>{ if(S.layer==="p"&&P.lvl==="woj") tipU(ev,A.find(u=>u.i===i)); });
+  e.addEventListener("mouseleave",hideTip);
+  e.addEventListener("click",()=>{ if(drag&&drag.moved) return; if(S.layer==="p"&&P.lvl==="woj") openArea(i); });
+  return e;
+});
+const bigCities = ["Warszawa","Kraków","Łódź","Wrocław","Poznań","Gdańsk","Szczecin","Lublin","Białystok","Katowice","Rzeszów","Olsztyn","Bydgoszcz","Kielce","Opole","Zielona Góra"];
+D.miasta.filter(m=>bigCities.includes(m[0])).forEach(m=>{
+  const t=el("text",{x:m[1]+4,y:m[2]-3,class:"city"},gCity); t.textContent=m[0];
+});
+
+/* ---------- obliczenia na dzien ---------- */
+function stanFirmy(f, d){
+  let obrot=0,last=-1,zal=0,biez=0,maxDni=0; const mies=new Array(12).fill(0);
+  for(const [wyst,termin,zapl,kw] of f.f){
+    if(wyst>d) continue;
+    obrot+=kw; if(wyst>last) last=wyst;
+    mies[new Date(2026,0,1+wyst).getMonth()]+=kw;
+    const nieopl = zapl===-1 || zapl>d;
+    if(!nieopl) continue;
+    if(termin<d){ zal+=kw; const dn=d-termin; if(dn>maxDni) maxDni=dn; } else biez+=kw;
+  }
+  const st = maxDni===0?0: maxDni<=30?1: maxDni<=90?2:3;
+  return {obrot,last,zal,biez,maxDni,st,mies,aktywny:last>=0,uspiony:last>=0&&d-last>90};
+}
+let cache={day:-1,st:null};
+function stany(){
+  if(cache.day!==S.day){ cache={day:S.day,st:D.firmy.map(f=>stanFirmy(f,S.day))}; }
+  return cache.st;
+}
+function widoczne(){
+  const st=stany(), q=S.q.trim().toLowerCase();
+  return D.firmy.map((f,i)=>({f,s:st[i]})).filter(({f,s})=>{
+    if(!s.aktywny) return false;
+    if(S.b>=0 && f.b!==S.b) return false;
+    if(S.h>=0 && f.h!==S.h) return false;
+    if(S.usp && !s.uspiony) return false;
+    if(q && !(f.n.toLowerCase().includes(q)||f.m.toLowerCase().includes(q)||f.nip.includes(q.replace(/\D/g,"")||"#"))) return false;
+    return true;
+  });
+}
+
+/* ---------- widok (zoom/przesuwanie) ---------- */
+function setView(v){
+  const minW=40, maxW=395;
+  v.w=Math.max(minW,Math.min(maxW,v.w)); v.h=v.w*385/395;
+  v.x=Math.max(-60,Math.min(395-v.w+60,v.x)); v.y=Math.max(-60,Math.min(385-v.h+60,v.y));
+  S.view=v; svg.setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${v.h}`);
+  drawPins(false);
+}
+function zoomAt(cx,cy,f){
+  const v=S.view, nw=Math.max(40,Math.min(395,v.w*f)); const k=nw/v.w;
+  setView({x:cx-(cx-v.x)*k,y:cy-(cy-v.y)*k,w:nw,h:nw*385/395});
+}
+function svgPt(ev){ const r=svg.getBoundingClientRect(), v=S.view; return [v.x+(ev.clientX-r.left)/r.width*v.w, v.y+(ev.clientY-r.top)/r.height*v.h]; }
+svg.addEventListener("wheel",ev=>{ev.preventDefault(); const [x,y]=svgPt(ev); zoomAt(x,y,ev.deltaY>0?1.25:0.8);},{passive:false});
+let drag=null;
+svg.addEventListener("pointerdown",ev=>{ if(ev.button!==0) return; drag={x:ev.clientX,y:ev.clientY,v:{...S.view},moved:false}; });
+window.addEventListener("pointermove",ev=>{
+  if(!drag) return; const dx=ev.clientX-drag.x, dy=ev.clientY-drag.y;
+  if(!drag.moved && Math.abs(dx)+Math.abs(dy)<4) return;
+  if(!drag.moved){ drag.moved=true; svg.classList.add("drag"); svg.setPointerCapture?.(ev.pointerId); }
+  const r=svg.getBoundingClientRect(), k=drag.v.w/r.width;
+  setView({x:drag.v.x-dx*k,y:drag.v.y-dy*k,w:drag.v.w,h:drag.v.h});
+});
+window.addEventListener("pointerup",()=>{ if(drag&&drag.moved){ svg.classList.remove("drag"); setTimeout(()=>drag=null,0);} else drag=null; });
+$("zin").onclick=()=>{const v=S.view; zoomAt(v.x+v.w/2,v.y+v.h/2,0.7);};
+$("zout").onclick=()=>{const v=S.view; zoomAt(v.x+v.w/2,v.y+v.h/2,1.4);};
+$("zres").onclick=()=>setView({x:0,y:0,w:395,h:385});
+$("zfull").onclick=()=>{ const m=document.querySelector(".mapwrap"); if(document.fullscreenElement) document.exitFullscreen(); else m.requestFullscreen?.(); };
+document.addEventListener("fullscreenchange",()=>setTimeout(()=>drawPins(false),50));
+function flyTo(x,y,w){ setView({x:x-w/2,y:y-w*385/395/2,w,h:w*385/395}); }
+
+/* ---------- pinezki i grupy ---------- */
+let dropNext=false;
+function kolorFirmy(f,s){
+  if(S.layer==="n") return STATUS[s.st].c;
+  if(S.layer==="p") return "#475569";
+  return s.uspiony ? COL.none : COL.navy;
+}
+function drawPins(anim){
+  gPins.textContent="";
+  const r=svg.getBoundingClientRect(); const scale=(r.width||600)/S.view.w;
+  gCity.setAttribute("font-size",(11/scale).toFixed(2)); gCity.setAttribute("stroke-width",(3/scale).toFixed(2));
+  if(!S.loaded) return;
+  if(S.layer==="p" && !P.pins) return;
+  const rad=Math.max(4,Math.min(8,6*Math.sqrt(scale/1.6)))/scale;
+  const items=widoczne();
+  const cell=(S.view.w>=120?30:22)/scale;
+  const grupy=new Map();
+  for(const it of items){
+    const key=Math.floor(it.f.x/cell)+"_"+Math.floor(it.f.y/cell);
+    if(!grupy.has(key)) grupy.set(key,[]); grupy.get(key).push(it);
+  }
+  let i=0;
+  for(const g of grupy.values()){
+    if(g.length===1 || S.view.w<=45){
+      for(const it of g){
+        const {f,s}=it;
+        const gp=el("g",{},gPins);
+        if(S.layer==="n" && s.st===3) el("circle",{cx:f.x,cy:f.y,r:rad,class:"pulse"},gp);
+        const c=el("circle",{cx:f.x,cy:f.y,r:S.layer==="p"?rad*0.75:rad,fill:kolorFirmy(f,s),class:"pin"+(S.sel===f.id?" sel":"")},gp);
+        if(anim){ gp.classList.add("drop"); gp.style.animationDelay=(i*6)+"ms"; gp.style.transformBox="fill-box"; }
+        c.addEventListener("click",ev=>{ if(drag&&drag.moved) return; ev.stopPropagation(); wybierz(f.id); });
+        c.addEventListener("mousemove",ev=>tip(ev,`<b>${esc(f.n)}</b><br>${esc(f.m)} · ${D.branze[f.b]}<br>${S.layer==="n"? (s.zal? "Po terminie: "+PLN.format(s.zal)+" ("+s.maxDni+" dni)":"Bez zaległości") : "Sprzedaż: "+PLN.format(s.obrot)}`));
+        c.addEventListener("mouseleave",hideTip);
+        i++;
+      }
+      continue;
+    }
+    const cx=g.reduce((a,b)=>a+b.f.x,0)/g.length, cy=g.reduce((a,b)=>a+b.f.y,0)/g.length;
+    const worst=Math.max(...g.map(it=>it.s.st));
+    const zal=g.reduce((a,b)=>a+b.s.zal,0), obr=g.reduce((a,b)=>a+b.s.obrot,0);
+    const fill = S.layer==="n" ? STATUS[worst].c : S.layer==="p" ? "#475569" : COL.navy;
+    const R = rad*(1.5+Math.min(1.6,Math.sqrt(g.length)/4));
+    const gp=el("g",{class:"clu"},gPins);
+    if(S.layer==="n" && worst===3) el("circle",{cx,cy,r:R,class:"pulse"},gp);
+    el("circle",{cx,cy,r:R,fill,"fill-opacity":S.layer==="p"?0.75:0.95},gp);
+    const t=el("text",{x:cx,y:cy,"font-size":R*1.05},gp); t.textContent=g.length;
+    if(anim){ gp.classList.add("drop"); gp.style.animationDelay=(i*25)+"ms"; gp.style.transformBox="fill-box"; }
+    gp.addEventListener("click",ev=>{ if(drag&&drag.moved) return; ev.stopPropagation(); hideTip(); zoomAt(cx,cy,0.45); });
+    gp.addEventListener("mousemove",ev=>tip(ev,`<b>Kontrahenci: ${g.length}</b><br>Sprzedaż: ${PLNk(obr)}${S.layer==="n"?"<br>Po terminie: "+PLNk(zal):""}<br><i>Kliknij, aby przybliżyć</i>`));
+    gp.addEventListener("mouseleave",hideTip);
+    i++;
+  }
+}
+
+/* ---------- warstwa potencjalu: prawdziwe dane GUS ---------- */
+const KAT = D.kategorie;
+const P = {lvl:"pow", k:6, m:"score", t:1, top:100, bub:true, spot:true, pins:true, selA:null};
+const gBub=$("gBub");
+const wojAgg = D.woj.map((w,wi)=>{ const l=D.pow.filter(p=>p.w===wi&&p.g); return {
+  l:l.reduce((a,p)=>a+p.g.l,0),
+  a:KAT.map((_,k)=>l.reduce((s,p)=>s+p.g.a[k],0)),
+  b:KAT.map((_,k)=>l.reduce((s,p)=>s+p.g.b[k],0)) }; });
+const PL = { l:wojAgg.reduce((a,w)=>a+w.l,0), a:KAT.map((_,k)=>wojAgg.reduce((s,w)=>s+w.a[k],0)), b:KAT.map((_,k)=>wojAgg.reduce((s,w)=>s+w.b[k],0)) };
+const ile = (g,k) => g.a[k]+(g.b[k]-g.a[k])*P.t;
+const wzrost = (g,k) => g.a[k] ? (g.b[k]-g.a[k])/g.a[k]*100 : 0;
+const f1 = v => v.toLocaleString("pl-PL",{maximumFractionDigits:1,minimumFractionDigits:1});
+const znak = v => (v>0?"+":"")+f1(v)+"%";
+const rokLab = () => P.t>=1?"2025":P.t<=0?"2020":"2020→2025";
+function jednostki(){
+  const fl=widoczne();
+  if(P.lvl==="woj"){ const kl=new Array(D.woj.length).fill(0); fl.forEach(x=>kl[x.f.w]++);
+    return D.woj.map((w,i)=>({i,n:"woj. "+w.n,sub:"",g:wojAgg[i],c:w.c,kl:kl[i]})); }
+  const kl=new Array(D.pow.length).fill(0); fl.forEach(x=>kl[x.f.p]++);
+  return D.pow.map((p,i)=>({i,n:(p.n.startsWith("m. ")?"":"pow. ")+p.n,sub:"woj. "+D.woj[p.w].n,g:p.g,c:p.c,kl:kl[i]})).filter(u=>u.g);
+}
+function pctRank(arr){
+  const s=[...arr].sort((a,b)=>a-b);
+  return arr.map(v=>{ let lo=0,hi=s.length; while(lo<hi){const m=(lo+hi)>>1; if(s[m]<v) lo=m+1; else hi=m;} return s.length>1?lo/(s.length-1):1; });
+}
+let A=[];
+function liczPotencjal(){
+  const U=jednostki(), k=P.k;
+  U.forEach(u=>{ u.cnt=ile(u.g,k); u.na10=u.cnt/u.g.l*1e4; u.wz=wzrost(u.g,k); });
+  const rc=pctRank(U.map(u=>u.cnt)), rp=pctRank(U.map(u=>u.na10)), rg=pctRank(U.map(u=>u.wz));
+  U.forEach((u,j)=>{
+    u.base=0.5*rc[j]+0.3*rp[j]+0.2*rg[j];
+    const kara=u.kl===0?1:Math.max(0.35,1-u.kl*(P.lvl==="woj"?0.015:0.12));
+    u.score=Math.round(u.base*kara*100);
+  });
+  const metr={score:u=>u.score,cnt:u=>u.cnt,na10:u=>u.na10,wz:u=>u.wz}[P.m];
+  const rv=pctRank(U.map(metr)); U.forEach((u,j)=>{ u.v=metr(u); u.r=rv[j]; });
+  [...U].sort((a,b)=>b.v-a.v).forEach((u,j)=>u.rank=j+1);
+  [...U].sort((a,b)=>b.score-a.score).forEach((u,j)=>u.srank=j+1);
+  const prog=U.map(u=>u.base).sort((a,b)=>a-b)[Math.floor(U.length*0.7)];
+  U.forEach(u=>u.spot=u.kl===0&&u.base>=prog);
+  A=U; return U;
+}
+function wartosc(u){ return P.m==="score"?u.score+"/100":P.m==="cnt"?INT(Math.round(u.cnt)):P.m==="na10"?f1(u.na10):znak(u.wz); }
+function drawPowiaty(){
+  const pot=S.layer==="p"&&S.loaded;
+  gBub.textContent="";
+  wojEls.forEach(e=>{ e.classList.remove("wf","spot","dim","selA"); e.style.fill=""; });
+  powEls.forEach(e=>{ e.classList.remove("spot","dim","selA"); e.style.fill=""; });
+  svg.classList.toggle("lvlwoj",pot&&P.lvl==="woj");
+  if(!pot) return;
+  liczPotencjal();
+  const els=P.lvl==="woj"?wojEls:powEls;
+  const maxC=Math.max(...A.map(u=>u.cnt));
+  const gr=1-P.top/100-1e-9;
+  for(const u of A){
+    const e=els[u.i], on=u.r>=gr;
+    e.style.fill = on ? rampa(u.r) : "#eef2f6";
+    if(P.lvl==="woj") e.classList.add("wf");
+    e.classList.toggle("dim",!on);
+    e.classList.toggle("spot",P.spot&&u.spot);
+    e.classList.toggle("selA",P.selA===u.i);
+    if(P.bub){ const R=(P.lvl==="woj"?28:13)*Math.sqrt(u.cnt/maxC); el("circle",{cx:u.c[0],cy:u.c[1],r:Math.max(0.5,R).toFixed(2),class:"bub"+(on?"":" off")},gBub); }
+  }
+}
+function tipU(ev,u){
+  if(!u) return;
+  tip(ev,`<b>${esc(u.n)}</b>${u.sub?` <span style="opacity:.7">${esc(u.sub)}</span>`:""}<br>${esc(KAT[P.k])}: <b>${INT(Math.round(u.cnt))}</b> firm (${rokLab()})<br>Na 10 tys. mieszkańców: ${f1(u.na10)}<br>Zmiana 2020→2025: ${znak(u.wz)}<br>Twoi kontrahenci: ${u.kl}<br>Ocena potencjału: <b>${u.score}/100</b><br><i>Kliknij, aby zobaczyć szczegóły</i>`);
+}
+function openArea(i){
+  const u=A.find(x=>x.i===i); if(!u) return;
+  P.selA=i; S.sel=null; drawPowiaty(); drawPins(false);
+  const g=u.g, k=P.k;
+  const plCnt=PL.a[k]+(PL.b[k]-PL.a[k])*P.t, plNa=plCnt/PL.l*1e4, plWz=wzrost(PL,k);
+  const n=Math.max(1,Math.min(5,Math.round(u.score/20)));
+  const powody=[];
+  powody.push(u.srank<=Math.ceil(A.length*0.1)?`W najlepszych 10% obszarów (${u.srank}. miejsce na ${A.length})`:`${u.srank}. miejsce na ${A.length} obszarów w ocenie potencjału`);
+  const dn=Math.round((u.na10/plNa-1)*100);
+  powody.push(dn>=0?`Firm z branży na mieszkańca o ${dn}% więcej niż średnio w Polsce`:`Firm z branży na mieszkańca o ${-dn}% mniej niż średnio w Polsce`);
+  powody.push(u.wz>=plWz?`Branża rośnie tu szybciej niż w kraju (${znak(u.wz)} wobec ${znak(plWz)})`:`Branża rośnie tu wolniej niż w kraju lub maleje (${znak(u.wz)} wobec ${znak(plWz)})`);
+  powody.push(u.kl===0?"Nie masz tu jeszcze kontrahentów":`Masz tu już kontrahentów: ${u.kl}`);
+  const rows=KAT.map((nm,kk)=>{ if(kk===0) return null; const v=ile(g,kk)/g.l*1e4, pl=(PL.a[kk]+(PL.b[kk]-PL.a[kk])*P.t)/PL.l*1e4; const ix=Math.round(v/pl*100); return [nm,Math.min(250,ix),kk===k?"#e8590c":(ix>=100?COL.ok:"#94a3b8"),ix]; }).filter(Boolean);
+  $("card").hidden=false;
+  $("card").innerHTML=`<button class="x" title="Zamknij" id="cx">×</button>
+    <h4>${esc(u.n)}</h4>
+    <div class="meta">${u.sub?esc(u.sub)+" · ":""}${INT(g.l)} mieszkańców (2025)</div>
+    <div><span class="stars">${"★".repeat(n)}${"☆".repeat(5-n)}</span> <b style="font-size:16px;color:var(--navy)">${u.score}/100</b> <span class="empty">ocena potencjału</span></div>
+    <dl>
+      <dt>${esc(KAT[k])}: 2020</dt><dd>${INT(g.a[k])} firm</dd>
+      <dt>${esc(KAT[k])}: 2025</dt><dd><b>${INT(g.b[k])} firm</b></dd>
+      <dt>Zmiana 2020→2025</dt><dd style="color:${u.wz>=0?COL.ok:COL.r}">${znak(u.wz)}</dd>
+      <dt>Na 10 tys. mieszkańców</dt><dd>${f1(u.na10)} <span class="empty">(Polska: ${f1(plNa)})</span></dd>
+      <dt>Twoi kontrahenci tutaj</dt><dd>${u.kl}</dd>
+    </dl>
+    <h3>Skąd ta ocena</h3><ul class="why">${powody.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <h3>Profil gospodarczy (Polska = 100)</h3>
+    <div class="bars idx">${rows.map(r=>`<div class="row"><span>${esc(r[0])}</span><div class="tr"><div style="width:${r[1]/250*100}%;background:${r[2]}"></div></div><span class="n">${r[3]}</span></div>`).join("")}</div>
+    <div class="src">Źródło: GUS, Bank Danych Lokalnych. Linia przerywana: średnia krajowa.</div>
+    <button class="btn btn-o" id="cfly" style="margin-top:10px;width:100%;justify-content:center">Pokaż na mapie</button>`;
+  $("cx").onclick=()=>{ P.selA=null; $("card").hidden=true; drawPowiaty(); };
+  $("cfly").onclick=()=>flyTo(u.c[0],u.c[1],P.lvl==="woj"?170:70);
+}
+function rampa(t){
+  const st=[[241,247,243],[159,213,176],[20,146,59],[11,90,37]];
+  const x=Math.min(0.999,Math.max(0,t))*(st.length-1), i=Math.floor(x), f=x-i;
+  const c=st[i].map((v,k)=>Math.round(v+(st[i+1][k]-v)*f));
+  return `rgb(${c})`;
+}
+
+/* ---------- panel boczny ---------- */
+function kpi(l,v,cls){ return `<div class="kpi ${cls||""}"><div class="l">${l}</div><div class="v">${v}</div></div>`; }
+function bars(rows,max,color){
+  return `<div class="bars">`+rows.map(r=>`<div class="row"><span>${r[0]}</span><div class="tr"><div style="width:${max?Math.max(1,r[1]/max*100):0}%;background:${r[2]||color}"></div></div><span class="n">${r[3]}</span></div>`).join("")+`</div>`;
+}
+function drawSide(){
+  if(!S.loaded){ $("kpis").innerHTML=`<p class="empty" style="grid-column:1/-1">Kliknij „Wczytaj dane”, aby zobaczyć podsumowanie.</p>`; $("side2").innerHTML=`<h3>Co tu zobaczysz</h3><p class="empty">Sprzedaż według regionów, zaległości według dni po terminie, kontrahentów do kontaktu i powiaty, w których nie masz jeszcze kontrahentów.</p>`; return; }
+  const it=widoczne();
+  const obr=it.reduce((a,b)=>a+b.s.obrot,0), zal=it.reduce((a,b)=>a+b.s.zal,0);
+  const dluznicy=it.filter(x=>x.s.zal>0).sort((a,b)=>b.s.zal-a.s.zal);
+  const top5=dluznicy.slice(0,5).reduce((a,b)=>a+b.s.zal,0);
+  const usp=it.filter(x=>x.s.uspiony).length;
+  let k="";
+  if(S.layer==="p"){
+    const kk=P.k, plC=PL.a[kk]+(PL.b[kk]-PL.a[kk])*P.t;
+    $("kpiTitle").textContent=KAT[kk]+" · "+rokLab();
+    k=kpi("Firmy w Polsce",INT(Math.round(plC)))+kpi("Zmiana 2020→2025",znak(wzrost(PL,kk)))
+     +kpi((P.lvl==="woj"?"Województwa":"Powiaty")+" z Twoimi kontrahentami",A.filter(u=>u.kl>0).length+" / "+A.length)+kpi("Białe plamy",INT(A.filter(u=>u.spot).length),"red");
+  } else {
+    $("kpiTitle").textContent="Stan na "+dzien(S.day);
+    k=kpi("Aktywni kontrahenci",INT(it.length))+kpi("Sprzedaż od 1 stycznia",PLNk(obr))+kpi("Należności po terminie",PLNk(zal),"red")
+     +(S.layer==="n"?kpi("Udział 5 największych dłużników",zal?Math.round(top5/zal*100)+"%":"–"):kpi("Uśpieni kontrahenci",INT(usp)));
+  }
+  $("kpis").innerHTML=k;
+
+  let h="";
+  if(S.layer==="k"){
+    const per=new Map(); it.forEach(x=>per.set(x.f.w,(per.get(x.f.w)||0)+x.s.obrot));
+    const rows=[...per.entries()].sort((a,b)=>b[1]-a[1]).slice(0,7);
+    h=htmlDoKontaktu(it)+`<h3>Sprzedaż według województw</h3>`+bars(rows.map(([w,v])=>[D.woj[w].n,v,null,PLNk(v)]),rows[0]?.[1],COL.navy);
+    const top=[...it].sort((a,b)=>b.s.obrot-a.s.obrot).slice(0,5);
+    h+=`<h3 style="margin-top:12px">Najwięksi kontrahenci</h3><ul class="list">`+top.map(x=>`<li data-id="${x.f.id}"><span>${esc(x.f.n)}</span><span>${PLNk(x.s.obrot)}</span></li>`).join("")+`</ul>`;
+  } else if(S.layer==="n"){
+    const kos=[0,0,0,0], ile=[0,0,0,0];
+    for(const {f} of it){ for(const [w,t,z,kw] of f.f){ if(w>S.day) continue; if(!(z===-1||z>S.day)) continue; if(t>=S.day) continue; const dn=S.day-t; const b=dn<=30?1:dn<=60?2:dn<=90?2.5:3; const bi=dn<=30?0:dn<=60?1:dn<=90?2:3; kos[bi]+=kw; ile[bi]++; } }
+    const biez=it.reduce((a,b)=>a+b.s.biez,0);
+    const rows=[["Przed terminem",biez,COL.ok,PLNk(biez)],["1–30 dni",kos[0],COL.y,PLNk(kos[0])],["31–60 dni",kos[1],COL.r,PLNk(kos[1])],["61–90 dni",kos[2],"#b3261e",PLNk(kos[2])],["Ponad 90 dni",kos[3],COL.dr,PLNk(kos[3])]];
+    h=htmlDoKontaktu(it)+`<h3>Wiekowanie należności</h3>`+bars(rows,Math.max(...rows.map(r=>r[1])));
+    h+=`<h3 style="margin-top:12px">Najwięksi dłużnicy</h3>`+(dluznicy.length?`<ul class="list">`+dluznicy.slice(0,6).map(x=>`<li data-id="${x.f.id}"><span>${esc(x.f.n)} <small style="color:${STATUS[x.s.st].c}">● ${x.s.maxDni} dni</small></span><span>${PLNk(x.s.zal)}</span></li>`).join("")+`</ul>`:`<p class="empty">Tego dnia nikt nie zalega.</p>`);
+  } else {
+    const tyt={score:"Ocena potencjału: 10 najlepszych",cnt:"Najwięcej firm z branży",na10:"Najwięcej firm na mieszkańca",wz:"Najszybszy wzrost od 2020 r."}[P.m];
+    const top=[...A].sort((a,b)=>a.rank-b.rank).slice(0,10);
+    h=`<h3>${tyt}</h3><div>`+top.map((u,j)=>`<div class="rank" data-a="${u.i}"><b class="m">${j+1}</b><span>${esc(u.n)}<small>${esc(u.sub)}${u.kl?` · kontrahenci: ${u.kl}`:" · bez Twoich kontrahentów"}</small></span><span class="sc">${wartosc(u)}</span><div class="sb"><div style="width:${u.score}%"></div></div></div>`).join("")+`</div>`;
+    h+=`<p class="src">Ocena potencjału (0–100) łączy liczbę firm z branży (50%), ich liczbę na mieszkańca (30%) i wzrost od 2020 r. (20%). Obniżamy ją tam, gdzie masz już kontrahentów; zielony pasek pokazuje ocenę.</p>`;
+  }
+  $("side2").innerHTML=h;
+  $("side2").querySelectorAll("li[data-id],.todo[data-id]").forEach(li=>li.onclick=ev=>{
+    const b=ev.target.closest("button[data-act]");
+    if(b){ ev.stopPropagation(); const id=+b.dataset.id; wybierz(id,true); if(b.dataset.act==="przyp") oknoEmail(id,"przyp"); else oknoTelefon(id); return; }
+    wybierz(+li.dataset.id,true); });
+  $("side2").querySelectorAll(".rank[data-a]").forEach(li=>li.onclick=()=>{ const i=+li.dataset.a; openArea(i); const u=A.find(x=>x.i===i); if(u) flyTo(u.c[0],u.c[1],P.lvl==="woj"?170:80); });
+}
+function drawLegend(){
+  let h="";
+  if(S.layer==="n") h=STATUS.map(s=>`<div class="r"><i style="background:${s.c}"></i>${s.n}</div>`).join("")+`<div class="r" style="color:var(--mut)">Liczba w kole: kontrahenci w pobliżu</div>`;
+  else if(S.layer==="p") h=`<b>${$("pM").selectedOptions[0].text}</b><div class="grad"></div><div class="gl"><span>mniej</span><span>więcej</span></div>${P.bub?`<div class="r"><i style="background:#12324f40;border:1px solid #12324f"></i>Wielkość koła: liczba firm</div>`:""}${P.spot?`<div class="r"><i style="border:2px dashed #e8590c;border-radius:2px"></i>Biała plama: duży potencjał, bez Twoich kontrahentów</div>`:""}<div class="r" style="color:var(--mut)">Źródło: GUS, Bank Danych Lokalnych</div>`;
+  else h=`<div class="r"><i style="background:${COL.navy}"></i>Aktywny kontrahent</div><div class="r"><i style="background:${COL.none}"></i>Uśpiony: bez zamówień od 90 dni</div><div class="r" style="color:var(--mut)">Kliknij grupę, aby przybliżyć</div>`;
+  $("legend").innerHTML=h;
+}
+
+/* ---------- ikony ---------- */
+const IC={
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>'
+};
+const ic=(k,sz)=>`<svg viewBox="0 0 24 24" width="${sz||16}" height="${sz||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+
+/* ---------- dane kontaktowe (fikcyjne) i numery faktur ---------- */
+const OSOBY=["Anna Kowalczyk","Piotr Wójcik","Katarzyna Kamińska","Marek Zieliński","Joanna Szymańska","Tomasz Woźniak","Magdalena Dąbrowska","Krzysztof Kozłowski","Ewa Jankowska","Paweł Mazurek"];
+function kontakt(f){
+  const rdzen=f.n.replace(/^(PHU|Hurtownia|Meble)\s+/,"").split(/\s+/)[0].toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l").replace(/[^a-z0-9-]/g,"");
+  const n3=String(100+(f.id*37)%900);
+  return {osoba:OSOBY[f.id%OSOBY.length], email:`biuro@${rdzen}.example`, tel:`+48 ${500+(f.id*13)%300} ••• ${n3}`};
+}
+const nrFv=(f,j)=>`FV/${String(j+1).padStart(3,"0")}/${String(f.id).padStart(3,"0")}/2026`;
+function zalegle(f,d){
+  return f.f.map((x,j)=>({j,wyst:x[0],termin:x[1],zapl:x[2],kw:x[3]}))
+    .filter(x=>x.wyst<=d && x.termin<d && (x.zapl===-1||x.zapl>d))
+    .map(x=>({...x,nr:nrFv(f,x.j),dni:d-x.termin}));
+}
+
+/* ---------- prognoza nastepnego zamowienia ---------- */
+function prognoza(f,d){
+  const h=f.f.filter(x=>x[0]<=d); if(h.length<3) return null;
+  const daty=h.map(x=>x[0]);
+  const odst=daty.slice(1).map((v,i)=>v-daty[i]); const sorted=[...odst].sort((a,b)=>a-b);
+  const med=sorted[Math.floor(sorted.length/2)], sr=odst.reduce((a,b)=>a+b,0)/odst.length;
+  const cv=Math.sqrt(odst.reduce((a,b)=>a+(b-sr)**2,0)/odst.length)/sr;
+  const ost=h.slice(-6).map(x=>x[3]); const kwota=Math.round(ost.reduce((a,b)=>a+b,0)/ost.length/10)*10;
+  const last=daty[daty.length-1], next=last+med;
+  return {last,next,kwota,med,spoz:d-next,pew:cv<0.35?"wysoka":cv<0.6?"średnia":"niska"};
+}
+
+/* ---------- szablony e-maili ---------- */
+const NASZA="[nazwa Twojej firmy]", TEL_H="[telefon]";
+const TPL={
+  przyp:{temat:f=>`Przypomnienie o płatności – ${f.n}`,
+    tresc:(lista,suma,dni,termin,hand)=>`Dzień dobry,\n\nwedług naszych zapisów nie otrzymaliśmy jeszcze zapłaty za poniższe faktury:\n\n${lista}\n\nŁączna kwota do zapłaty to ${suma}. Najstarsza z faktur jest ${dni} dni po terminie.\n\nProsimy o przelew do ${termin} na rachunek [numer rachunku], z numerami faktur w tytule. Jeśli płatność już została wysłana, prosimy o informację z datą przelewu. Wtedy ta wiadomość jest nieaktualna.\n\nJeśli zapłatę wstrzymuje reklamacja, brak dokumentu lub inna sprawa, prosimy o kontakt. Wspólnie ustalimy rozwiązanie, także rozłożenie kwoty na raty.\n\nZależy nam na dalszej współpracy na dotychczasowych warunkach.\n\nZ poważaniem\n${hand}\n${NASZA}\ntel. ${TEL_H}`},
+  oferta:{temat:f=>`${f.n} – propozycja na kolejne zamówienie`,
+    tresc:(ost,odstep,hand)=>`Dzień dobry,\n\nostatnie zamówienie od Państwa otrzymaliśmy ${ost}. Wcześniej zamawiali Państwo średnio co ${odstep} dni, dlatego chcemy zapytać, czy coś się zmieniło.\n\nNa podstawie wcześniejszych zamówień przygotowaliśmy propozycję:\n\n[lista produktów i ilości]\n\n[warunki: ceny, rabat, termin dostawy]\n\nJeśli Państwa potrzeby są dziś inne albo coś w naszej obsłudze nie spełniło oczekiwań, chętnie o tym porozmawiam. Proponuję krótką rozmowę [proponowany termin]. Mogę też zadzwonić w innym, dogodnym dla Państwa terminie.\n\nZ poważaniem\n${hand}\n${NASZA}\ntel. ${TEL_H}`}
+};
+S.hist={};
+function dodajHist(id,txt){ (S.hist[id]=S.hist[id]||[]).unshift({d:S.day,txt}); }
+
+/* ---------- okno (podglad e-maila, rozmowa) ---------- */
+function otworzOkno(html){ $("mb").innerHTML=html; $("modal").hidden=false; }
+function zamknijOkno(){ $("modal").hidden=true; }
+$("mx").onclick=zamknijOkno;
+$("modal").addEventListener("click",ev=>{ if(ev.target.id==="modal") zamknijOkno(); });
+document.addEventListener("keydown",ev=>{ if(ev.key==="Escape") zamknijOkno(); });
+function oknoEmail(id,typ){
+  const f=D.firmy.find(x=>x.id===id), k=kontakt(f), s=stanFirmy(f,S.day), hand=D.handlowcy[f.h];
+  let temat, tresc, tytul;
+  if(typ==="przyp"){
+    const z=zalegle(f,S.day);
+    const lista=z.map(x=>`• ${x.nr} z ${dzien(x.wyst)}, termin ${dzien(x.termin)}: ${PLN.format(x.kw)} (${x.dni} dni po terminie)`).join("\n");
+    tytul="Podgląd: przypomnienie o płatności"; temat=TPL.przyp.temat(f); tresc=TPL.przyp.tresc(lista,PLN.format(s.zal),s.maxDni,dzien(S.day+7),hand);
+  } else {
+    const p=prognoza(f,S.day);
+    tytul="Podgląd: oferta"; temat=TPL.oferta.temat(f); tresc=TPL.oferta.tresc(s.last>=0?dzien(s.last):"[data]",p?p.med:"[liczba]",hand);
+  }
+  otworzOkno(`<h3>${ic(typ==="przyp"?"bell":"tag",20)} ${tytul}</h3>
+    <div class="note" style="margin-top:0">To demo. Wiadomość nie zostanie wysłana.</div>
+    <div class="fld"><span>Do:</span><div>${esc(k.osoba)} &lt;${esc(k.email)}&gt;</div></div>
+    <div class="fld"><span>Temat:</span><input type="text" id="mTemat" value="${esc(temat)}"></div>
+    <textarea id="mTresc">${esc(tresc)}</textarea>
+    <div class="src">Pola w nawiasach kwadratowych uzupełniasz raz, w ustawieniach. Reszta wypełnia się sama z danych o fakturach.</div>
+    <div class="row"><button class="btn btn-o" id="mZam">Zamknij</button><button class="btn btn-o" id="mCopy">${ic("copy")} Kopiuj tekst</button><button class="btn btn-g" id="mOk">${ic("check")} Oznacz jako wysłany</button></div>`);
+  $("mZam").onclick=zamknijOkno;
+  $("mCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText($("mTemat").value+"\n\n"+$("mTresc").value); $("mCopy").innerHTML=ic("check")+" Skopiowano"; }catch(e){ $("mTresc").select(); } };
+  $("mOk").onclick=()=>{ dodajHist(id,(typ==="przyp"?"Przypomnienie o płatności oznaczone jako wysłane":"Oferta oznaczona jako wysłana")); zamknijOkno(); wybierz(id,false); };
+}
+function oknoTelefon(id){
+  const f=D.firmy.find(x=>x.id===id), k=kontakt(f), s=stanFirmy(f,S.day), p=prognoza(f,S.day), hand=D.handlowcy[f.h];
+  const pkt=[`<b>Przywitanie i cel.</b> „Dzień dobry, ${esc(hand)}, ${NASZA}. Dzwonię w sprawie naszej współpracy, zajmę dwie, trzy minuty. Czy to dobry moment?”`];
+  if(s.zal) pkt.push(`<b>Zaległość.</b> „Widzę u nas ${PLN.format(s.zal)} po terminie, najstarsza faktura ${s.maxDni} dni. Czy coś blokuje płatność?” Nie dyskutuj o winie. Ustal konkretną datę przelewu lub przyczynę (reklamacja, brak dokumentu).`);
+  if(p && p.spoz>0) pkt.push(`<b>Zamówienia.</b> „Ostatnie zamówienie było ${dzien(p.last)}, zwykle zamawiali Państwo częściej. Czy zmieniły się potrzeby albo dostawca?” Słuchaj, nie przerywaj, zanotuj powód.`);
+  pkt.push(`<b>Propozycja.</b> Nawiąż do tego, co mówi rozmówca: zaproponuj ofertę mailem, próbkę, inny termin dostawy albo rozmowę z osobą decyzyjną.`);
+  pkt.push(`<b>Następny krok.</b> Ustal, kto, co i do kiedy zrobi. Powtórz ustalenia na głos, a po rozmowie wyślij krótkie potwierdzenie e-mailem i zapisz je w karcie kontrahenta.`);
+  otworzOkno(`<h3>${ic("phone",20)} Scenariusz rozmowy</h3>
+    <div><b>${esc(f.n)}</b> · ${esc(k.osoba)} · handlowiec: ${esc(hand)}</div>
+    <div class="tel">${esc(k.tel)}</div>
+    <ol>${pkt.map(x=>`<li>${x}</li>`).join("")}</ol>
+    <b>Notatka z rozmowy</b><textarea id="mNota" style="min-height:90px" placeholder="np. przelew do piątku, zamówienie w przyszłym tygodniu"></textarea>
+    <div class="note">Telefon kontrahenta jest fikcyjny.</div>
+    <div class="row"><button class="btn btn-o" id="mZam">Zamknij</button><button class="btn btn-g" id="mOk">${ic("check")} Zapisz notatkę</button></div>`);
+  $("mZam").onclick=zamknijOkno;
+  $("mOk").onclick=()=>{ const t=$("mNota").value.trim(); dodajHist(id,"Rozmowa telefoniczna"+(t?": "+t:"")); zamknijOkno(); wybierz(id,false); };
+}
+function doKontaktu(it){
+  const pay=[], ord=[];
+  for(const x of it){
+    const zal=x.s.zal>0&&x.s.maxDni>14;
+    if(zal){ pay.push({x,w:x.s.zal,txt:`${PLNk(x.s.zal)} · ${x.s.maxDni} dni po terminie`}); continue; }
+    const p=prognoza(x.f,S.day);
+    if(p && p.spoz>7 && p.spoz<150) ord.push({x,w:p.kwota,txt:`spóźnienie ${p.spoz} dni (prognoza: ${dzien(p.next)})`});
+  }
+  pay.sort((a,b)=>b.w-a.w); ord.sort((a,b)=>b.w-a.w);
+  return {pay:pay.slice(0,4), ord:ord.slice(0,4), n:pay.length+ord.length};
+}
+function htmlDoKontaktu(it){
+  const l=doKontaktu(it);
+  const wiersz=(o,typ)=>`<div class="todo" data-id="${o.x.f.id}"><span class="ic ${typ}">${ic(typ==="pay"?"bell":"cal")}</span><span>${esc(o.x.f.n)}<small>${o.txt}</small></span><button data-act="${typ==="pay"?"przyp":"tel"}" data-id="${o.x.f.id}" title="${typ==="pay"?"Przypomnij o płatności":"Zadzwoń"}">${ic(typ==="pay"?"mail":"phone")}</button></div>`;
+  return `<h3>Do kontaktu dziś <span style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--red)">· ${l.n} do kontaktu</span></h3>
+    <div class="src" style="margin:0 0 6px">Stan na ${dzien(S.day)} z suwaka. Kliknij nazwę, aby otworzyć kartę.</div>
+    <div class="h4">Zalegają z płatnością</div>${l.pay.length?l.pay.map(o=>wiersz(o,"pay")).join(""):`<p class="empty">Nikt nie zalega.</p>`}
+    <div class="h4">Spóźniają się z zamówieniem</div>${l.ord.length?l.ord.map(o=>wiersz(o,"ord")).join(""):`<p class="empty">Nikt się nie spóźnia.</p>`}
+    <div style="height:14px"></div>`;
+}
+
+/* ---------- karta kontrahenta ---------- */
+function wybierz(id,fly){
+  S.sel=id; const f=D.firmy.find(x=>x.id===id); const s=stanFirmy(f,S.day);
+  if(fly) flyTo(f.x,f.y,70); else drawPins(false);
+  const max=Math.max(1,...s.mies);
+  const m=new Date(2026,0,1+S.day).getMonth();
+  const spark=`<svg viewBox="0 0 240 46" width="100%" height="46">`+s.mies.slice(0,m+1).map((v,i)=>`<rect x="${i*20+2}" y="${44-v/max*40}" width="15" height="${Math.max(1,v/max*40)}" rx="2" fill="${COL.navy}" opacity="${i===m?1:.55}"><title>${MIES[i]}: ${PLN.format(v)}</title></rect>`).join("")+`</svg>`;
+  const st=STATUS[s.st];
+  $("card").hidden=false;
+  $("card").innerHTML=`<button class="x" title="Zamknij" id="cx">×</button>
+    <h4>${esc(f.n)}</h4>
+    <div class="meta">NIP ${f.nip.replace(/(\d{3})(\d{3})(\d{2})(\d{2})/,"$1-$2-$3-$4")} · ${esc(f.m)}, woj. ${esc(D.woj[f.w].n)}</div>
+    <span class="chip" style="background:${st.c}">${s.zal?st.n:"Bez zaległości"}</span>
+    ${s.uspiony?`<span class="chip" style="background:${COL.none}">Uśpiony</span>`:""}
+    <dl>
+      <dt>Branża</dt><dd>${D.branze[f.b]}</dd>
+      <dt>Handlowiec</dt><dd>${D.handlowcy[f.h]}</dd>
+      <dt>Powiat</dt><dd>${esc(D.pow[f.p].n)}</dd>
+      <dt>Sprzedaż od 1 stycznia</dt><dd><b>${PLN.format(s.obrot)}</b></dd>
+      <dt>Ostatnia faktura</dt><dd>${s.last>=0?dzien(s.last):"–"}</dd>
+      <dt>Przed terminem płatności</dt><dd>${PLN.format(s.biez)}</dd>
+      <dt>Po terminie</dt><dd style="color:${s.zal?st.c:"inherit"}"><b>${PLN.format(s.zal)}</b>${s.zal?` · ${s.maxDni} dni`:""}</dd>
+    </dl>
+    ${blokPrognozy(f)}
+    <div class="acts">
+      <button class="pay" id="aPrz" ${s.zal?"":"disabled"} title="${s.zal?"":"Kontrahent nie ma zaległości."}">${ic("bell",18)}Przypomnij o płatności</button>
+      <button id="aOf">${ic("tag",18)}Przygotuj ofertę</button>
+      <button id="aTel">${ic("phone",18)}Zadzwoń</button>
+    </div>
+    <div class="src" style="margin:-4px 0 8px">Demo: zobaczysz gotowy tekst, nic nie zostanie wysłane.</div>
+    <h3>Kontakt</h3>
+    <div class="contact"><div>${ic("user",14)} ${esc(kontakt(f).osoba)}</div><div>${ic("mail",14)} ${esc(kontakt(f).email)}</div><div>${ic("phone",14)} ${esc(kontakt(f).tel)} <span>(dane fikcyjne)</span></div></div>
+    <h3>Sprzedaż miesięcznie</h3>${spark}
+    ${(S.hist[f.id]||[]).length?`<h3 style="margin-top:8px">Historia kontaktów</h3><ul class="hist">${S.hist[f.id].map(h=>`<li><b>${dzien(h.d)}</b> · ${esc(h.txt)}</li>`).join("")}</ul>`:""}`;
+  $("cx").onclick=()=>{ S.sel=null; $("card").hidden=true; drawPins(false); };
+  $("aPrz").onclick=()=>oknoEmail(f.id,"przyp");
+  $("aOf").onclick=()=>oknoEmail(f.id,"oferta");
+  $("aTel").onclick=()=>oknoTelefon(f.id);
+}
+
+function blokPrognozy(f){
+  const p=prognoza(f,S.day);
+  if(!p) return `<div class="box"><div class="h">${ic("cal")} Następne zamówienie</div><div class="s">Za mało zamówień, aby policzyć prognozę.</div></div>`;
+  if(p.spoz>3) return `<div class="box warn"><div class="h">${ic("cal")} Następne zamówienie: spóźnione o ${p.spoz} dni</div><div class="s">Oczekiwane około ${dzien(p.next)}, około ${PLNk(p.kwota)}. Prognoza z dotychczasowych zamówień tego kontrahenta (co ok. ${p.med} dni).</div></div>`;
+  return `<div class="box"><div class="h">${ic("cal")} Następne zamówienie: około ${dzien(p.next)}</div><div class="s">Około ${PLNk(p.kwota)}. Prognoza z dotychczasowych zamówień tego kontrahenta (co ok. ${p.med} dni, pewność: ${p.pew}).</div></div>`;
+}
+
+/* ---------- podpowiedzi ---------- */
+const tipEl=$("tip");
+function tip(ev,html){ tipEl.innerHTML=html; tipEl.style.display="block"; tipEl.style.left=Math.min(innerWidth-250,ev.clientX+14)+"px"; tipEl.style.top=(ev.clientY+14)+"px"; }
+function hideTip(){ tipEl.style.display="none"; }
+function tipPow(ev,i){
+  if(!S.loaded) return;
+  if(S.layer==="p"){ if(P.lvl==="pow") tipU(ev,A.find(u=>u.i===i)); return; }
+  const p=D.pow[i]; const kl=widoczne().filter(x=>x.f.p===i);
+  tip(ev,`<b>pow. ${esc(p.n)}</b> (${esc(D.woj[p.w].n)})<br>Kontrahenci: ${kl.length}<br>Sprzedaż: ${PLNk(kl.reduce((a,b)=>a+b.s.obrot,0))}`);
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- odswiezanie ---------- */
+function render(anim){
+  drawPowiaty(); drawPins(anim); drawSide(); drawLegend();
+  $("dayLab").textContent=dzien(S.day);
+  if(S.sel){ const f=D.firmy.find(x=>x.id===S.sel); if(f) wybierz(S.sel,false); }
+  else if(S.layer==="p" && P.selA!==null && S.loaded) openArea(P.selA);
+  $("potPanel").hidden = S.layer!=="p";
+  $("datePanel").hidden = S.layer==="p";
+}
+
+/* ---------- sterowanie ---------- */
+D.branze.forEach((b,i)=>$("fB").insertAdjacentHTML("beforeend",`<option value="${i}">${b}</option>`));
+D.handlowcy.forEach((h,i)=>$("fH").insertAdjacentHTML("beforeend",`<option value="${i}">${h}</option>`));
+$("sugg").innerHTML=D.firmy.map(f=>`<option value="${esc(f.n)}">`).join("");
+$("layers").addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b) return;
+  $("layers").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  S.layer=b.dataset.l;
+  if(S.layer!=="p" && P.selA!==null){ P.selA=null; if(!S.sel) $("card").hidden=true; }
+  render(false);
+});
+KAT.forEach((n,i)=>$("pK").insertAdjacentHTML("beforeend",`<option value="${i}"${i===P.k?" selected":""}>${n}</option>`));
+function togSet(id,v){ $(id).querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); }
+$("pLvl").onclick=ev=>{ const b=ev.target.closest("button"); if(!b) return; P.lvl=b.dataset.v; P.selA=null; if(!S.sel) $("card").hidden=true; togSet("pLvl",P.lvl); render(false); };
+$("pK").onchange=e=>{ P.k=+e.target.value; render(false); };
+$("pM").onchange=e=>{ P.m=e.target.value; render(false); };
+$("pT").oninput=e=>{ P.top=+e.target.value; $("pTl").textContent=P.top+"%"; render(false); };
+$("pBub").onchange=e=>{ P.bub=e.target.checked; render(false); };
+$("pSpot").onchange=e=>{ P.spot=e.target.checked; render(false); };
+$("pPins").onchange=e=>{ P.pins=e.target.checked; render(false); };
+let animR=null;
+$("pRok").onclick=ev=>{
+  const b=ev.target.closest("button"); if(!b) return;
+  if(animR){ cancelAnimationFrame(animR); animR=null; }
+  if(b.dataset.v!=="anim"){ P.t=+b.dataset.v; togSet("pRok",b.dataset.v); render(false); return; }
+  togSet("pRok","anim"); const t0=performance.now(), dur=2600;
+  const krok=now=>{ P.t=Math.min(1,(now-t0)/dur); drawPowiaty(); drawSide();
+    if(P.t<1) animR=requestAnimationFrame(krok); else { animR=null; togSet("pRok","1"); render(false); } };
+  P.t=0; animR=requestAnimationFrame(krok);
+};
+$("fB").onchange=e=>{S.b=+e.target.value; render(false);};
+$("fH").onchange=e=>{S.h=+e.target.value; render(false);};
+$("fU").onchange=e=>{S.usp=e.target.checked; render(false);};
+$("fS").oninput=e=>{
+  S.q=e.target.value; render(false);
+  const hit=D.firmy.find(f=>f.n===S.q); if(hit) wybierz(hit.id,true);
+};
+$("day").oninput=e=>{S.day=+e.target.value; render(false);};
+let playT=null;
+$("play").onclick=()=>{
+  if(playT){ clearInterval(playT); playT=null; $("play").textContent="▶"; return; }
+  if(S.day>=333) S.day=31;
+  if(S.layer==="k"){ S.layer="n"; $("layers").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.l==="n")); }
+  $("play").textContent="❚❚";
+  playT=setInterval(()=>{ S.day=Math.min(333,S.day+4); $("day").value=S.day; render(false); if(S.day>=333){ clearInterval(playT); playT=null; $("play").textContent="▶"; } },60);
+};
+svg.addEventListener("click",()=>{ /* klik w tlo nic nie robi */ });
+
+/* ---------- przeplyw (animacja wczytania) ---------- */
+function nipOk(n){ const w=[6,5,7,2,3,4,5,6,7]; const s=w.reduce((a,x,i)=>a+x*+n[i],0)%11; return s===+n[9]; }
+const faktur=D.firmy.reduce((a,f)=>a+f.f.length,0);
+const wplat=D.firmy.reduce((a,f)=>a+f.f.filter(x=>x[2]>=0).length,0);
+const etapy=[
+  ["Wczytano 7 plików: sprzedaż z 5 oddziałów, eksport z ERP i wyciąg bankowy."],
+  [`Ujednolicono nazwy kontrahentów, daty i kwoty w ${INT(faktur)} fakturach.`],
+  [`Przypisano ${INT(wplat)} wpłat do ${INT(faktur)} faktur i ${INT(D.firmy.length)} kontrahentów.`],
+  [()=>`Sprawdzono sumy kontrolne ${INT(D.firmy.length)} NIP-ów, poprawnych: ${INT(D.firmy.filter(f=>nipOk(f.nip)).length)}. Policzono zaległości na każdy dzień i prognozy zamówień.`],
+  ["Gotowe. Kliknij kontrahenta, zmień widok albo przesuń datę."],
+];
+let ruszyl=false;
+function uruchom(){
+  if(ruszyl) return; ruszyl=true;
+  ["run","run2"].forEach(id=>{ $(id).disabled=true; $(id).classList.add("stop"); });
+  $("ov").classList.add("hide");
+  const sts=[...document.querySelectorAll(".flow .st")];
+  const t0=performance.now();
+  sts.forEach((s,i)=>setTimeout(()=>{
+    sts.forEach((x,j)=>{ x.classList.toggle("on",j===i); x.classList.toggle("ok",j<i); });
+    const m=etapy[i][0]; $("flowMsg").textContent=typeof m==="function"?m():m;
+    if(i===sts.length-1){
+      sts[i].classList.remove("on"); sts[i].classList.add("ok");
+      cache={day:-1,st:null}; const t1=performance.now(); stany(); const ms=performance.now()-t1;
+      S.loaded=true; render(true);
+      $("flowMsg").textContent=`Gotowe: ${INT(D.firmy.length)} kontrahentów na mapie. Obliczenia trwały ${ms<1?"poniżej 1":Math.round(ms)} ms.`;
+      $("run").textContent="✓ Dane wczytane";
+    }
+  }, i*900));
+}
+$("run").onclick=uruchom; $("run2").onclick=uruchom;
+
+$("dayLab").textContent=dzien(S.day);
+drawLegend(); drawSide();
+window.addEventListener("resize",()=>drawPins(false));
+})();
+</script>
+</body>
+</html>
