@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uzgadniacz płatności: wyciąg bankowy i faktury – Pracownia Raporty24</title>
+<meta name="description" content="Prototyp: wczytaj wyciąg z banku i listę faktur, a program sam połączy przelewy z fakturami, także przy literówkach, wpłatach częściowych i zbiorczych.">
+<link rel="canonical" href="https://raporty24.github.io/uzgadnianie-platnosci/">
+<meta property="og:title" content="Uzgadniacz płatności: wyciąg bankowy i faktury">
+<meta property="og:description" content="Przelewy połączone z fakturami w kilka sekund, także przy literówkach i wpłatach zbiorczych.">
+<meta property="og:image" content="https://raporty24.github.io/uzgadnianie-platnosci/podglad.svg">
+<style>
+:root{--gr:#14213d;--gr2:#22335c;--tlo:#f4f6fa;--lin:#dde3ee;--mut:#5a6782;--zl:#fca311;--ok:#2a9d8f;--uw:#d98e04;--zle:#c0392b;--bl:#eef2fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--tlo);color:var(--gr);font-size:15px;line-height:1.5}
+a{color:var(--gr2)}
+button{font:inherit;cursor:pointer}
+.top{background:var(--gr);color:#fff}
+.top .in{max-width:1280px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--zl);display:grid;place-items:center;font-weight:900;color:var(--gr);font-size:18px}
+.top b{font-size:17px;letter-spacing:.01em}
+.top .sub{opacity:.7;font-size:13px}
+.top nav{margin-left:auto;display:flex;gap:16px;font-size:13px;align-items:center}
+.top nav a{color:#c9d3e8;text-decoration:none}
+.top nav a:hover{color:#fff}
+.top nav a.cta{background:var(--zl);color:var(--gr);font-weight:700;padding:6px 12px;border-radius:7px}
+.hero{background:linear-gradient(180deg,var(--gr) 0,var(--gr) 60%,var(--tlo) 60%)}
+.hero .in{max-width:1280px;margin:0 auto;padding:10px 24px 0}
+.hero .karta{background:#fff;border:1px solid var(--lin);border-radius:14px;padding:26px 28px;display:grid;grid-template-columns:1.5fr 1fr;gap:28px;box-shadow:0 8px 30px rgba(20,33,61,.08)}
+.hero h1{margin:0 0 8px;font-size:28px;line-height:1.2}
+.hero p{margin:0;color:var(--mut)}
+.hero ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.hero li{font-size:12.5px;background:var(--bl);padding:4px 10px;border-radius:99px;color:var(--gr2)}
+.start{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.btn{background:var(--gr);color:#fff;border:0;border-radius:9px;padding:12px 18px;font-weight:700;font-size:15px}
+.btn:hover{background:var(--gr2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.zl{background:var(--zl);color:var(--gr)}
+.btn.jasny{background:#fff;color:var(--gr);border:1.5px solid var(--lin)}
+.pystat{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.pystat i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--uw);animation:pul 1s infinite alternate}
+.pystat.ok i{background:var(--ok);animation:none}
+.pystat.zle i{background:var(--zle);animation:none}
+@keyframes pul{to{opacity:.3}}
+.uklad{max-width:1280px;margin:22px auto 0;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
+aside{background:#fff;border:1px solid var(--lin);border-radius:12px;padding:12px;position:sticky;top:12px}
+aside button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:10px 8px;border-radius:8px;color:var(--mut);font-size:14px}
+aside button i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #c3ccdd;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+aside button.on{background:var(--bl);color:var(--gr);font-weight:700}
+aside button.on i{background:var(--gr);border-color:var(--gr);color:#fff}
+aside button.ok i{background:var(--ok);border-color:var(--ok);color:#fff}
+aside button.uw i{background:var(--uw);border-color:var(--uw);color:#fff}
+aside button:disabled{opacity:.45;cursor:default}
+aside .info{font-size:12px;color:var(--mut);border-top:1px solid var(--lin);margin-top:8px;padding:10px 8px 2px}
+main{min-width:0}
+.panel{display:none}
+.panel.on{display:block}
+.box{background:#fff;border:1px solid var(--lin);border-radius:12px;padding:22px 24px;margin-bottom:18px}
+.box h2{margin:0 0 4px;font-size:20px}
+.box h3{margin:0 0 10px;font-size:16px}
+.box .op{color:var(--mut);margin:0 0 14px;font-size:14px}
+.dalej{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+/* miejsce na plik */
+.slot-gl{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.slot-gl h3{margin:0 0 4px;font-size:18px}
+.slot-opc{font-size:11px;font-weight:600;color:var(--mut);background:var(--bl);padding:2px 8px;border-radius:99px;vertical-align:middle}
+.slot-opis{margin:0;color:var(--mut);font-size:14px}
+.slot-stan{flex:none;font-size:12px;padding:4px 10px;border-radius:99px;background:#eef0f4;color:var(--mut);white-space:nowrap}
+.slot-stan-ok{background:#e3f4f1;color:#1d7a6e;font-weight:700}
+.slot-stan-uw{background:#fff3dc;color:#a76b00;font-weight:700}
+.slot-wej{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.slot-btn{background:#fff;border:1.5px solid var(--lin);color:var(--gr);border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.slot-btn:hover{border-color:var(--gr2)}
+.slot-usun{color:var(--zle)}
+.slot-wklej textarea{width:100%;font:13px Consolas,monospace;border:1.5px solid var(--lin);border-radius:8px;padding:10px;margin:8px 0}
+.slot-blad{background:#fde8e6;color:#a32b1f;padding:8px 12px;border-radius:8px;margin-top:8px;font-size:14px}
+.slot-mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px;padding:14px;background:var(--bl);border-radius:10px}
+.slot-mapa-t{grid-column:1/-1;margin:0;font-size:13px;color:var(--mut)}
+.slot-pole{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600}
+.slot-pole select{font:inherit;font-weight:400;padding:6px 8px;border:1.5px solid var(--lin);border-radius:7px;background:#fff}
+.slot-pole small{font-weight:400;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-pole-brak select{border-color:var(--uw);background:#fffaf0}
+.slot-tab{overflow-x:auto;margin-top:12px;border:1px solid var(--lin);border-radius:8px}
+.slot-tab table{border-collapse:collapse;font-size:12.5px;width:100%}
+.slot-tab th{background:#f7f9fc;text-align:left;padding:6px 10px;color:var(--mut);font-weight:600;white-space:nowrap}
+.slot-tab td{padding:6px 10px;border-top:1px solid #edf0f5;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.slot-wiecej,.slot-pola{font-size:12px;color:var(--mut);margin:8px 0 0}
+.slot.slot-nad{outline:3px dashed var(--zl)}
+/* wynik */
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi div{background:#fff;border:1px solid var(--lin);border-radius:12px;padding:14px 16px}
+.kpi small{display:block;font-size:12.5px;color:var(--mut)}
+.kpi strong{font-size:28px;line-height:1.2}
+.kpi span{display:block;font-size:12.5px;color:var(--mut)}
+.g{color:var(--ok)}.y{color:var(--uw)}.r{color:var(--zle)}
+.pasek{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#eef0f4;margin:4px 0 6px}
+.pasek div{height:100%}
+.legenda{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mut)}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.filtry{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.filtry button{border:1.5px solid var(--lin);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;color:var(--gr)}
+.filtry button.on{background:var(--gr);border-color:var(--gr);color:#fff}
+.filtry input{margin-left:auto;border:1.5px solid var(--lin);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;min-width:220px}
+.tab{overflow-x:auto;border:1px solid var(--lin);border-radius:10px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{background:var(--bl);text-align:left;padding:9px 12px;font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+table.t td{padding:9px 12px;border-top:1px solid #edf0f5;vertical-align:top}
+table.t td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.t th.n{text-align:right}
+table.t td.mut{color:var(--mut);font-size:12px}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.c-pewne,.c-zaplacona{background:#e3f4f1;color:#1d7a6e}
+.c-czesciowa,.c-czesciowo,.c-nadplata{background:#e8eefb;color:#2b4a8f}
+.c-sprawdz{background:#fff3dc;color:#a76b00}
+.c-brak,.c-otwarta{background:#fde8e6;color:#a32b1f}
+.strony{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:10px;font-size:13px;color:var(--mut)}
+.strony button{border:1.5px solid var(--lin);background:#fff;border-radius:7px;padding:4px 12px}
+.dwie{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dwie>*{min-width:0}
+.slupki div{display:grid;grid-template-columns:170px 1fr 48px;gap:10px;align-items:center;font-size:13px;margin-bottom:8px}
+.slupki b{display:block;height:12px;border-radius:4px;background:var(--gr2)}
+.slupki em{font-style:normal;text-align:right;font-weight:700}
+.czas{display:flex;gap:18px;align-items:center}
+.czas strong{font-size:34px;color:var(--ok);line-height:1}
+.uwagi{background:#fff8e6;border-left:4px solid var(--uw);padding:10px 14px;border-radius:6px;font-size:13.5px;margin-bottom:18px}
+.uwagi p{margin:2px 0}
+.blad{background:#fde8e6;border-left:4px solid var(--zle);padding:12px 14px;border-radius:6px}
+.pusto{color:var(--mut);text-align:center;padding:30px}
+pre.kod{background:#0f1a33;color:#dfe6f3;font:13px/1.55 Consolas,"Courier New",monospace;padding:18px 20px;border-radius:10px;overflow:auto;max-height:640px;margin:0}
+.k-sl{color:#fca311}.k-txt{color:#9ee6c9}.k-kom{color:#7f8db0;font-style:italic}.k-licz{color:#f4a7b9}
+.cta{background:var(--gr);color:#fff;border-radius:12px;padding:22px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta h3{margin:0 0 4px;font-size:19px}
+.cta p{margin:0;color:#c9d3e8;font-size:14px}
+.cta a{background:var(--zl);color:var(--gr);font-weight:700;text-decoration:none;padding:11px 18px;border-radius:9px;white-space:nowrap}
+footer{max-width:1280px;margin:30px auto 0;padding:24px;border-top:1px solid var(--lin);font-size:13px;color:var(--mut)}
+footer .linki{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:10px}
+footer a{color:var(--gr2)}
+.ladow{position:fixed;inset:0;background:rgba(20,33,61,.35);display:none;place-items:center;z-index:9}
+.ladow.on{display:grid}
+.ladow div{background:#fff;border-radius:12px;padding:20px 26px;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+@media (max-width:900px){
+  .hero .karta{grid-template-columns:1fr}
+  .uklad{grid-template-columns:1fr}
+  aside{position:static;display:flex;overflow-x:auto;gap:4px;padding:8px}
+  aside button{flex:none;width:auto;white-space:nowrap}
+  aside .info{display:none}
+  .kpi{grid-template-columns:1fr 1fr}
+  .dwie{grid-template-columns:1fr}
+  .top nav{margin-left:0}
+  .slupki div{grid-template-columns:120px 1fr 40px}
+}
+.slot{min-width:0}.slot-pole{min-width:0}.slot-pole select{width:100%;min-width:0}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo" aria-hidden="true">⇄</div>
+  <div><b>Uzgadniacz płatności</b><div class="sub">prototyp: wyciąg bankowy ↔ faktury sprzedaży</div></div>
+  <nav>
+    <a href="../">← Wszystkie aplikacje</a>
+    <a href="https://raporty24.pl/">raporty24.pl</a>
+    <a href="https://raporty24.pl/blog/">Blog</a>
+    <a class="cta" href="https://raporty24.pl/kontakt/#formularz">Napisz do nas</a>
+  </nav>
+</div></header>
+
+<section class="hero"><div class="in"><div class="karta">
+  <div>
+    <h1>Który przelew opłaca którą fakturę?</h1>
+    <p>Wczytaj wyciąg z banku i listę faktur. Program połączy przelewy z fakturami, nawet gdy w tytule jest literówka, jeden przelew opłaca kilka faktur albo klient zapłacił tylko część.</p>
+    <ul><li>dane przykładowe albo Twoje pliki</li><li>wynik od razu na ekranie</li><li>bez logowania</li></ul>
+  </div>
+  <div class="start">
+    <button class="btn zl" id="b-przyklad" disabled>Wczytaj przykładowe dane</button>
+    <button class="btn jasny" id="b-wlasne">Użyję własnych plików</button>
+    <div class="pystat" id="pystat"><i></i><span>Przygotowuję prototyp…</span></div>
+  </div>
+</div></div></section>
+
+<div class="uklad">
+  <aside id="kroki">
+    <button data-p="wyciag" class="on"><i>1</i>Wyciąg z banku</button>
+    <button data-p="faktury"><i>2</i>Faktury sprzedaży</button>
+    <button data-p="kontrahenci"><i>3</i>Kontrahenci</button>
+    <button data-p="wynik" disabled><i>4</i>Wynik uzgodnienia</button>
+    <button data-p="kod"><i>5</i>Kod w Pythonie</button>
+    <div class="info">Pierwsze otwarcie trwa kilka sekund.</div>
+  </aside>
+
+  <main>
+    <section class="panel on" id="p-wyciag">
+      <div class="box" id="s-wyciag"></div>
+      <div class="dalej"><button class="btn" data-idz="faktury">Dalej: faktury →</button></div>
+    </section>
+    <section class="panel" id="p-faktury">
+      <div class="box" id="s-faktury"></div>
+      <div class="dalej"><button class="btn" data-idz="kontrahenci">Dalej: kontrahenci →</button></div>
+    </section>
+    <section class="panel" id="p-kontrahenci">
+      <div class="box" id="s-kontrahenci"></div>
+      <div class="dalej"><button class="btn zl" id="b-uzgodnij" disabled>Uzgodnij płatności</button></div>
+      <p class="op" id="brakuje" style="text-align:right;color:var(--mut);font-size:13px"></p>
+    </section>
+
+    <section class="panel" id="p-wynik">
+      <div id="wynik"></div>
+    </section>
+
+    <section class="panel" id="p-kod">
+      <div class="box">
+        <h2>Kod w Pythonie</h2>
+        <p class="op">To fragment programu, który liczy ten wynik: rozpoznanie nadawcy, odczyt numerów faktur z tytułu i parowanie kwot. W Excelu to kilkanaście kolumn pomocniczych i ręczne sprawdzanie wyjątków.</p>
+        <pre class="kod" id="kod">Kod pojawi się za chwilę.</pre>
+      </div>
+    </section>
+
+    <div class="cta">
+      <div><h3>Chcesz tak uzgadniać wyciągi swojej firmy?</h3><p>Przygotujemy to na wyciągach eksportowanych z Twojego banku i na rejestrze faktur z programu księgowego. Wynik trafi do Excela albo Power BI.</p></div>
+      <a href="https://raporty24.pl/kontakt/#formularz">Napisz do nas</a>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <div class="linki">
+    <a href="https://raporty24.pl/">Raporty24: automatyzacja Excela i raportów</a>
+    <a href="https://raporty24.pl/uslugi/">Usługi</a>
+    <a href="https://raporty24.pl/blog/">Blog</a>
+    <a href="https://raporty24.pl/darmowe-szablony/">Darmowe szablony Excel</a>
+    <a href="../">Pracownia: wszystkie aplikacje pokazowe</a>
+  </div>
+  Dane przykładowe są fikcyjne. Wczytane pliki nie są nigdzie wysyłane.
+</footer>
+
+<div class="ladow" id="ladow"><div id="ladow-t">Liczę…</div></div>
+
+<script src="../wspolne/python.js"></script>
+<script src="../wspolne/pliki.js"></script>
+<script>
+(function () {
+  "use strict";
+  var esc = PLIKI.esc, $ = function (s) { return document.querySelector(s); };
+  var zl = function (v) { return (v || 0).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " zł"; };
+  var lp = function (v) { return (v || 0).toLocaleString("pl-PL"); };
+  var dt = function (s) { return s ? s.slice(8, 10) + "." + s.slice(5, 7) + "." + s.slice(0, 4) : ""; };
+
+  // ---------- Python
+  var st = $("#pystat");
+  PY.start([["narzedzia.py", "../wspolne/narzedzia.py"], ["uzgadnianie.py", "uzgadnianie.py"]], function (t) {
+    st.querySelector("span").textContent = t;
+  }).then(function () {
+    st.classList.add("ok");
+    $("#b-przyklad").disabled = false;
+    stanPrzycisku();
+    return PY.kod("uzgadnianie.py");
+  }).then(function (k) { $("#kod").innerHTML = PY.koloruj(k); })
+    .catch(function (e) {
+      st.classList.add("zle");
+      st.querySelector("span").textContent = "Nie udało się uruchomić prototypu. Sprawdź połączenie z internetem i odśwież stronę.";
+    });
+
+  // ---------- pliki
+  var sloty = {
+    wyciag: PLIKI.slot($("#s-wyciag"), {
+      id: "wyciag", tytul: "Wyciąg z banku", wymagany: true, zmiana: stanPrzycisku,
+      opis: "Historia rachunku wyeksportowana z bankowości internetowej (CSV) albo skopiowana z Excela. Program bierze pod uwagę tylko wpływy, wydatki pomija. Kolumny rozpozna po nazwach, w razie potrzeby przypiszesz je ręcznie.",
+      pola: [
+        { k: "data", n: "Data", w: true, syn: ["data operacji", "data ksiegowania", "data transakcji", "data waluty"] },
+        { k: "kwota", n: "Kwota", w: true, syn: ["kwota operacji", "kwota transakcji", "wartosc", "uznania"] },
+        { k: "nadawca", n: "Nadawca", w: true, syn: ["nadawca odbiorca", "kontrahent", "nazwa nadawcy", "dane kontrahenta", "odbiorca nadawca"] },
+        { k: "tytul", n: "Tytuł", w: true, syn: ["tytul przelewu", "tytul operacji", "opis", "opis operacji", "szczegoly"] },
+        { k: "rachunek", n: "Rachunek nadawcy", w: false, syn: ["rachunek", "nr rachunku", "numer rachunku", "konto", "iban"], opis: "pomaga rozpoznać płatnika" }
+      ]
+    }),
+    faktury: PLIKI.slot($("#s-faktury"), {
+      id: "faktury", tytul: "Faktury sprzedaży", wymagany: true, zmiana: stanPrzycisku,
+      opis: "Rejestr faktur z programu księgowego albo z Excela: numer, kontrahent i kwota brutto. Data wystawienia, termin płatności i NIP są opcjonalne.",
+      pola: [
+        { k: "numer", n: "Numer faktury", w: true, syn: ["numer", "nr faktury", "nr dokumentu", "dokument", "faktura"] },
+        { k: "kontrahent", n: "Kontrahent", w: true, syn: ["nabywca", "klient", "nazwa kontrahenta", "odbiorca", "nazwa"] },
+        { k: "kwota", n: "Kwota brutto", w: true, syn: ["brutto", "wartosc brutto", "kwota", "do zaplaty", "naleznosc"] },
+        { k: "data", n: "Data wystawienia", w: false, syn: ["data", "data faktury", "data dokumentu"] },
+        { k: "termin", n: "Termin płatności", w: false, syn: ["termin", "termin zaplaty", "data platnosci"], opis: "bez niego: 14 dni od wystawienia" },
+        { k: "nip", n: "NIP", w: false, syn: ["nip nabywcy", "nip kontrahenta"] }
+      ]
+    }),
+    kontrahenci: PLIKI.slot($("#s-kontrahenci"), {
+      id: "kontrahenci", tytul: "Kontrahenci", wymagany: false, zmiana: stanPrzycisku,
+      opis: "Lista kontrahentów z NIP-em i numerem rachunku. Nieobowiązkowa. Pomaga rozpoznać płatnika, gdy nazwa w przelewie różni się od nazwy na fakturze.",
+      pola: [
+        { k: "nazwa", n: "Nazwa", w: true, syn: ["kontrahent", "nazwa kontrahenta", "firma", "klient"] },
+        { k: "nip", n: "NIP", w: false, syn: [] },
+        { k: "rachunek", n: "Rachunek", w: false, syn: ["nr rachunku", "numer rachunku", "konto", "iban", "rachunek bankowy"] }
+      ]
+    })
+  };
+
+  function stanPrzycisku() {
+    var braki = [];
+    ["wyciag", "faktury"].forEach(function (k) {
+      var s = sloty[k];
+      if (!s.wczytany()) braki.push(k === "wyciag" ? "wczytaj wyciąg" : "wczytaj faktury");
+      else if (s.brakujace().length) braki.push("przypisz kolumny: " + s.brakujace().join(", "));
+    });
+    var kb = sloty.kontrahenci.brakujace();
+    if (kb && kb.length) braki.push("kontrahenci: przypisz kolumny " + kb.join(", "));
+    var gotowy = !!document.querySelector("#pystat.ok");
+    $("#b-uzgodnij").disabled = !!braki.length || !gotowy;
+    $("#brakuje").textContent = braki.length ? "Brakuje: " + braki.join("; ") + "." : (gotowy ? "" : "Prototyp jeszcze się przygotowuje…");
+    ["wyciag", "faktury", "kontrahenci"].forEach(function (k) {
+      var b = document.querySelector('aside button[data-p="' + k + '"]'), s = sloty[k];
+      b.classList.toggle("ok", s.wczytany() && !s.brakujace().length);
+      b.classList.toggle("uw", s.wczytany() && !!s.brakujace().length);
+    });
+  }
+
+  // ---------- nawigacja
+  function pokaz(p) {
+    document.querySelectorAll(".panel").forEach(function (el) { el.classList.toggle("on", el.id === "p-" + p); });
+    document.querySelectorAll("aside button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === p); });
+    var k = $("#kroki").getBoundingClientRect().top;
+    if (k < 0) window.scrollTo({ top: window.scrollY + k - 12, behavior: "smooth" });
+  }
+  document.querySelectorAll("aside button").forEach(function (b) { b.onclick = function () { pokaz(b.dataset.p); }; });
+  document.querySelectorAll("[data-idz]").forEach(function (b) { b.onclick = function () { pokaz(b.dataset.idz); }; });
+  $("#b-wlasne").onclick = function () { pokaz("wyciag"); $("#kroki").scrollIntoView({ behavior: "smooth" }); };
+
+  $("#b-przyklad").onclick = async function () {
+    ladowanie("Przygotowuję przykładowe dane…");
+    try {
+      var r = await PY.wywolaj("uzgadnianie", "przyklad", null);
+      sloty.wyciag.ustawTekst(r.wynik.wyciag, "przykład");
+      sloty.faktury.ustawTekst(r.wynik.faktury, "przykład");
+      sloty.kontrahenci.ustawTekst(r.wynik.kontrahenci, "przykład");
+      await licz();
+    } catch (e) { pokazBlad(e); }
+    ladowanie(null);
+  };
+  $("#b-uzgodnij").onclick = async function () { ladowanie("Uzgadniam płatności…"); try { await licz(); } catch (e) { pokazBlad(e); } ladowanie(null); };
+
+  function ladowanie(t) { $("#ladow").classList.toggle("on", !!t); if (t) $("#ladow-t").textContent = t; }
+  function pokazBlad(e) {
+    $("#wynik").innerHTML = '<div class="box"><div class="blad"><b>Nie udało się uzgodnić płatności.</b> ' + esc(String(e.message || e).split("\n").slice(-2).join(" ")) + "</div></div>";
+    document.querySelector('aside button[data-p="wynik"]').disabled = false; pokaz("wynik");
+  }
+
+  // ---------- obliczenia i wynik
+  var W = null, filtr = "", szukaj = "", strona = 0, NA = 25;
+  async function licz() {
+    var dane = { wyciag: sloty.wyciag.dane(), faktury: sloty.faktury.dane(), kontrahenci: sloty.kontrahenci.dane() };
+    var r = await PY.wywolaj("uzgadnianie", "uruchom", dane);
+    W = r.wynik; W.ms = r.ms; filtr = ""; szukaj = ""; strona = 0;
+    rysujWynik();
+    document.querySelector('aside button[data-p="wynik"]').disabled = false;
+    pokaz("wynik");
+  }
+
+  var NAZWY = { pewne: "sparowane", czesciowa: "wpłata częściowa", nadplata: "nadpłata", sprawdz: "do sprawdzenia", brak: "bez faktury" };
+  var KOLORY = { pewne: "var(--ok)", czesciowa: "#5b7bd5", nadplata: "#9db1e6", sprawdz: "var(--uw)", brak: "var(--zle)" };
+
+  function rysujWynik() {
+    var el = $("#wynik");
+    if (W.blad) { el.innerHTML = '<div class="box"><div class="blad">' + esc(W.blad) + "</div>" + uwagi() + "</div>"; return; }
+    var k = W.kpi, proc = function (n) { return k.przelewy ? Math.round(100 * n / k.przelewy) : 0; };
+    var liczSt = {}; W.przelewy.forEach(function (p) { liczSt[p.status] = (liczSt[p.status] || 0) + 1; });
+    var h = "";
+    h += '<div class="kpi">' +
+      '<div><small>Wpływy na wyciągu</small><strong>' + lp(k.przelewy) + '</strong><span>' + zl(k.kwota) + "</span></div>" +
+      '<div><small>Sparowane automatycznie</small><strong class="g">' + lp(k.pewne) + '</strong><span>' + proc(k.pewne) + "% przelewów</span></div>" +
+      '<div><small>Wpłaty częściowe i do sprawdzenia</small><strong class="y">' + lp(k.czesciowe + k.sprawdz) + '</strong><span>z propozycją faktury</span></div>' +
+      '<div><small>Bez faktury</small><strong class="r">' + lp(k.brak) + '</strong><span>' + zl(k.kw_brak) + "</span></div></div>";
+    h += uwagi();
+    h += '<div class="box"><h3>Przelewy i przypisane faktury</h3><div class="pasek">' +
+      ["pewne", "nadplata", "czesciowa", "sprawdz", "brak"].map(function (s) { return liczSt[s] ? '<div style="width:' + (100 * liczSt[s] / W.przelewy.length) + "%;background:" + KOLORY[s] + '"></div>' : ""; }).join("") +
+      '</div><div class="legenda">' + ["pewne", "nadplata", "czesciowa", "sprawdz", "brak"].filter(function (s) { return liczSt[s]; }).map(function (s) {
+        return '<span><i style="background:' + KOLORY[s] + '"></i>' + NAZWY[s] + ": " + lp(liczSt[s]) + "</span>";
+      }).join("") + "</div>" +
+      '<div class="filtry" style="margin-top:14px">' + [["", "Wszystkie"], ["brak", "Bez faktury"], ["sprawdz", "Do sprawdzenia"], ["czesciowa", "Częściowe"], ["nadplata", "Nadpłaty"], ["pewne", "Sparowane"]]
+        .filter(function (f) { return !f[0] || liczSt[f[0]]; })
+        .map(function (f) { return '<button data-f="' + f[0] + '"' + (filtr === f[0] ? ' class="on"' : "") + ">" + f[1] + "</button>"; }).join("") +
+      '<input type="search" id="szukaj" placeholder="Szukaj: nadawca, tytuł, faktura" value="' + esc(szukaj) + '"></div>' +
+      '<div class="tab"><table class="t"><thead><tr><th>Data</th><th class="n">Kwota</th><th>Nadawca i tytuł</th><th>Kontrahent</th><th>Faktury</th><th>Status</th></tr></thead><tbody id="tp"></tbody></table></div>' +
+      '<div class="strony" id="strony"></div></div>';
+
+    h += '<div class="dwie"><div class="box"><h3>Jak rozpoznano płatnika</h3><div class="slupki">' + slupkiSposobow() + "</div>" +
+      '<p class="op" style="margin:10px 0 0">Program sprawdza po kolei: numer rachunku z kartoteki, NIP w tytule, nazwę nadawcy (także zapisaną inaczej niż na fakturze) i numer faktury w tytule.</p></div>' +
+      '<div class="box"><h3>Ile czasu to oszczędza</h3><div class="czas"><strong>' + czas(k.minuty) + '</strong><span>tyle zajęłoby ręczne przeglądanie wyciągu (ok. 1,5 min na przelew). Program zrobił to w ' +
+      (W.ms / 1000).toLocaleString("pl-PL", { maximumFractionDigits: 2 }) + " s.</span></div>" +
+      '<p class="op" style="margin:14px 0 0">Przelewy do ręcznego sprawdzenia: ' + lp(k.sprawdz + k.brak) + ".</p></div></div>";
+
+    h += '<div class="box"><h3>Faktury nieopłacone i opłacone częściowo</h3><p class="op">Stan na ' + dt(W.dzien) + " (ostatni dzień wyciągu). Do zapłaty: <b>" + zl(k.do_zaplaty) +
+      "</b>, w tym po terminie: <b class=\"r\">" + zl(k.po_terminie) + "</b>.</p>" +
+      '<div class="tab"><table class="t"><thead><tr><th>Faktura</th><th>Kontrahent</th><th>Termin</th><th class="n">Kwota</th><th class="n">Zapłacono</th><th class="n">Pozostało</th><th class="n">Dni po terminie</th></tr></thead><tbody id="to"></tbody></table></div><div class="strony" id="strony-o"></div></div>';
+
+    h += '<div class="box"><h3>Salda kontrahentów</h3><p class="op">Kontrahenci z niezapłaconymi fakturami, posortowani od największej kwoty po terminie.</p><div class="tab"><table class="t"><thead><tr><th>Kontrahent</th><th class="n">Liczba faktur</th><th class="n">Do zapłaty</th><th class="n">Po terminie</th><th class="n">Najdłuższe opóźnienie</th></tr></thead><tbody>' +
+      (W.salda.length ? W.salda.slice(0, 15).map(function (s) {
+        return "<tr><td>" + esc(s.kontrahent) + '</td><td class="n">' + s.faktur + '</td><td class="n">' + zl(s.do_zaplaty) + '</td><td class="n' + (s.po_terminie > 0 ? " r" : "") + '">' + zl(s.po_terminie) +
+          '</td><td class="n">' + (s.max_dni > 0 ? s.max_dni + " dni" : "–") + "</td></tr>";
+      }).join("") : '<tr><td colspan="5" class="pusto">Wszystkie faktury są opłacone.</td></tr>') + "</tbody></table></div></div>";
+
+    el.innerHTML = h;
+    el.querySelectorAll(".filtry button").forEach(function (b) { b.onclick = function () { filtr = b.dataset.f; strona = 0; rysujWynik(); }; });
+    var s = $("#szukaj"); s.oninput = function () { szukaj = s.value; strona = 0; rysujPrzelewy(); };
+    rysujPrzelewy();
+    stronaOtw = 0; rysujOtwarte();
+  }
+
+  function uwagi() { return W.uwagi && W.uwagi.length ? '<div class="uwagi">' + W.uwagi.map(function (u) { return "<p>" + esc(u) + "</p>"; }).join("") + "</div>" : ""; }
+  function odm(n, a, b, c) { n = Math.abs(n); if (n === 1) return a; var d = n % 10, s = n % 100; return d >= 2 && d <= 4 && (s < 12 || s > 14) ? b : c; }
+  function czas(min) { return min >= 60 ? (Math.floor(min / 60) + " h " + (min % 60 ? min % 60 + " min" : "")) : min + " min"; }
+  function slupkiSposobow() {
+    var e = Object.keys(W.sposoby || {}).map(function (k) { return [k, W.sposoby[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    if (!e.length) return '<p class="pusto">Nie rozpoznano żadnego płatnika. Sprawdź, czy wyciąg i faktury dotyczą tych samych klientów i tego samego okresu.</p>';
+    var mx = e[0][1];
+    return e.map(function (x) { return "<div><span>" + esc(x[0]) + '</span><b style="width:' + Math.max(4, 100 * x[1] / mx) + '%"></b><em>' + x[1] + "</em></div>"; }).join("");
+  }
+
+  function rysujPrzelewy() {
+    var q = szukaj.trim().toLowerCase();
+    var lista = W.przelewy.filter(function (p) {
+      if (filtr && p.status !== filtr) return false;
+      if (!q) return true;
+      return (p.nadawca + " " + p.tytul + " " + p.kontrahent + " " + p.faktury).toLowerCase().indexOf(q) >= 0;
+    });
+    var maks = Math.max(0, Math.ceil(lista.length / NA) - 1); strona = Math.min(strona, maks);
+    $("#tp").innerHTML = lista.length ? lista.slice(strona * NA, strona * NA + NA).map(function (p) {
+      return "<tr><td>" + dt(p.data) + '</td><td class="n">' + zl(p.kwota) + "</td><td>" + esc(p.nadawca) + '<br><span class="mut" style="color:var(--mut);font-size:12px">' + esc(p.tytul) + "</span></td><td>" +
+        esc(p.kontrahent || "–") + (p.sposob ? '<br><span style="color:var(--mut);font-size:12px">' + esc(p.sposob) + "</span>" : "") + "</td><td>" + esc(p.faktury || "–") +
+        '</td><td><span class="chip c-' + p.status + '">' + NAZWY[p.status] + '</span><br><span style="color:var(--mut);font-size:12px">' + esc(p.powod) + "</span></td></tr>";
+    }).join("") : '<tr><td colspan="6" class="pusto">Brak przelewów dla tego filtra.</td></tr>';
+    stronicuj("#strony", lista.length, strona, maks, function (s) { strona = s; rysujPrzelewy(); });
+  }
+
+  var stronaOtw = 0;
+  function rysujOtwarte() {
+    var lista = W.otwarte, maks = Math.max(0, Math.ceil(lista.length / NA) - 1);
+    var ST = { otwarta: "nieopłacona", czesciowo: "częściowo" };
+    $("#to").innerHTML = lista.length ? lista.slice(stronaOtw * NA, stronaOtw * NA + NA).map(function (f) {
+      return "<tr><td>" + esc(f.numer) + ' <span class="chip c-' + f.status + '">' + ST[f.status] + "</span></td><td>" + esc(f.kontrahent) + "</td><td>" + dt(f.termin) + '</td><td class="n">' + zl(f.kwota) +
+        '</td><td class="n">' + zl(f.zaplacono) + (f.niepewne ? ' <span title="przypisanie do sprawdzenia" class="y">*</span>' : "") + '</td><td class="n"><b>' + zl(f.pozostalo) + '</b></td><td class="n' + (f.dni_po_terminie > 0 ? " r" : "") + '">' + (f.dni_po_terminie || "–") + "</td></tr>";
+    }).join("") : '<tr><td colspan="7" class="pusto">Wszystkie faktury są opłacone.</td></tr>';
+    stronicuj("#strony-o", lista.length, stronaOtw, maks, function (s) { stronaOtw = s; rysujOtwarte(); });
+  }
+
+  function stronicuj(sel, n, s, maks, idz) {
+    var el = $(sel);
+    if (n <= NA) { el.innerHTML = n ? lp(n) + " " + odm(n, "pozycja", "pozycje", "pozycji") : ""; return; }
+    el.innerHTML = "<span>" + lp(s * NA + 1) + "–" + lp(Math.min(n, s * NA + NA)) + " z " + lp(n) + '</span><button type="button"' + (s ? "" : " disabled") + '>← Poprzednie</button><button type="button"' + (s < maks ? "" : " disabled") + ">Następne →</button>";
+    var b = el.querySelectorAll("button");
+    b[0].onclick = function () { idz(s - 1); };
+    b[1].onclick = function () { idz(s + 1); };
+  }
+})();
+</script>
+</body>
+</html>

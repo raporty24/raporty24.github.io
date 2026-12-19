@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="400" height="250" fill="#f4f6fa"/>
+  <rect width="400" height="40" fill="#14213d"/>
+  <rect x="14" y="9" width="22" height="22" rx="5" fill="#fca311"/>
+  <text x="25" y="25" font-size="13" font-weight="900" fill="#14213d" text-anchor="middle">⇄</text>
+  <text x="46" y="25" font-size="13" font-weight="700" fill="#fff">Uzgadniacz płatności</text>
+  <g font-size="9" fill="#5a6782">
+    <rect x="14" y="52" width="84" height="40" rx="6" fill="#fff" stroke="#dde3ee"/><text x="22" y="66">Przelewy</text><text x="22" y="84" font-size="15" font-weight="700" fill="#14213d">297</text>
+    <rect x="108" y="52" width="84" height="40" rx="6" fill="#fff" stroke="#dde3ee"/><text x="116" y="66">Sparowane</text><text x="116" y="84" font-size="15" font-weight="700" fill="#2a9d8f">268</text>
+    <rect x="202" y="52" width="84" height="40" rx="6" fill="#fff" stroke="#dde3ee"/><text x="210" y="66">Do sprawdzenia</text><text x="210" y="84" font-size="15" font-weight="700" fill="#d98e04">23</text>
+    <rect x="296" y="52" width="90" height="40" rx="6" fill="#fff" stroke="#dde3ee"/><text x="304" y="66">Bez faktury</text><text x="304" y="84" font-size="15" font-weight="700" fill="#c0392b">6</text>
+  </g>
+  <rect x="14" y="102" width="372" height="134" rx="8" fill="#fff" stroke="#dde3ee"/>
+  <rect x="14" y="102" width="372" height="22" rx="8" fill="#eef2fb"/><rect x="14" y="116" width="372" height="8" fill="#eef2fb"/>
+  <g font-size="9" fill="#5a6782"><text x="24" y="117">Przelew</text><text x="96" y="117">Tytuł</text><text x="214" y="117">Faktura</text><text x="306" y="117">Status</text></g>
+  <g font-size="9.5" fill="#14213d">
+    <text x="24" y="142">12 300,00</text><text x="96" y="142">FV 118/11 i 121/11</text><text x="200" y="142" fill="#9aa6bd">→</text><text x="214" y="142">FV/118, FV/121</text>
+    <rect x="300" y="133" width="62" height="13" rx="6.5" fill="#e3f4f1"/><text x="331" y="143" font-size="8.5" font-weight="700" fill="#1d7a6e" text-anchor="middle">2 faktury</text>
+    <line x1="14" y1="154" x2="386" y2="154" stroke="#edf0f5"/>
+    <text x="24" y="172">4 920,00</text><text x="96" y="172">zapłata fakt. 1o3</text><text x="200" y="172" fill="#9aa6bd">→</text><text x="214" y="172">FV/103</text>
+    <rect x="300" y="163" width="62" height="13" rx="6.5" fill="#e3f4f1"/><text x="331" y="173" font-size="8.5" font-weight="700" fill="#1d7a6e" text-anchor="middle">literówka</text>
+    <line x1="14" y1="184" x2="386" y2="184" stroke="#edf0f5"/>
+    <text x="24" y="202">2 000,00</text><text x="96" y="202">BUD-MAX zaliczka</text><text x="200" y="202" fill="#9aa6bd">→</text><text x="214" y="202">FV/131</text>
+    <rect x="300" y="193" width="62" height="13" rx="6.5" fill="#e8eefb"/><text x="331" y="203" font-size="8.5" font-weight="700" fill="#2b4a8f" text-anchor="middle">częściowa</text>
+    <line x1="14" y1="214" x2="386" y2="214" stroke="#edf0f5"/>
+    <text x="24" y="230">870,00</text><text x="96" y="230">przelew</text><text x="200" y="230" fill="#9aa6bd">?</text><text x="214" y="230">–</text>
+    <rect x="300" y="221" width="62" height="13" rx="6.5" fill="#fde8e6"/><text x="331" y="231" font-size="8.5" font-weight="700" fill="#a32b1f" text-anchor="middle">brak faktury</text>
+  </g>
+</svg>

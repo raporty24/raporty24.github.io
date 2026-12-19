@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pracownia Raporty24 – aplikacje pokazowe: raporty i dane firmy</title>
-<meta name="description" content="Zobacz na przykładach, jak porządkujemy dane i automatyzujemy raporty: mapa kontrahentów i należności oraz bezpieczny plik z danymi syntetycznymi dla wykonawcy.">
+<meta name="description" content="Zobacz na przykładach, jak porządkujemy dane i automatyzujemy raporty: mapa kontrahentów, dane syntetyczne i uzgadnianie wyciągu bankowego z fakturami.">
 <link rel="icon" href="logo.webp">
 <style>
 :root{--navy:#12324f;--navy2:#0b2240;--green:#14923b;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9}
@@ -97,6 +97,15 @@ footer p{margin:4px 0}
         <p>Plik, na którym wykonawca zbuduje raport, makro albo model Power BI, bez prawdziwych danych firmy. Wybierasz maskowanie albo pełną syntezę i sprawdzasz, ile zostało z oryginału.</p>
         <ul><li>zgodność rozkładów i zależności z oryginałem,</li><li>odległość nowych wierszy od najbliższych prawdziwych,</li><li>listę pułapek: od wartości skrajnych po ukrytą zawartość Excela.</li></ul>
         <div class="foot"><a class="btn" href="dane-syntetyczne/">Otwórz aplikację</a><div style="font-size:12px;color:var(--mut);margin-top:8px">Dane nie opuszczają przeglądarki. Wynik tylko na ekranie.</div></div>
+      </div>
+    </article>
+    <article class="tile ready">
+      <a class="img" href="uzgadnianie-platnosci/"><img src="uzgadnianie-platnosci/podglad.svg" alt="Podgląd aplikacji: przelewy z wyciągu połączone z fakturami i statusy parowania" loading="lazy"></a>
+      <div class="body">
+        <h3>Uzgadniacz płatności: wyciąg bankowy i faktury</h3>
+        <p>Wczytujesz wyciąg z banku i listę faktur. Program łączy przelewy z fakturami, także gdy w tytule jest literówka, jeden przelew opłaca kilka faktur albo klient zapłacił tylko część.</p>
+        <ul><li>przelewy sparowane automatycznie i te do sprawdzenia, z gotową propozycją,</li><li>faktury nieopłacone i po terminie, salda kontrahentów,</li><li>kod w Pythonie, który liczy wynik.</li></ul>
+        <div class="foot"><a class="btn" href="uzgadnianie-platnosci/">Otwórz aplikację</a><div style="font-size:12px;color:var(--mut);margin-top:8px">Prototyp na danych przykładowych albo Twoich plikach.</div></div>
       </div>
     </article>
     <article class="tile soon-t">
